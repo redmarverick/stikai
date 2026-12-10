@@ -320,6 +320,8 @@ private fun PackScreens(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val updateWhatsApp = stringResource(R.string.msg_whatsapp_update_needed)
+    val whatsAppMissing = stringResource(R.string.msg_whatsapp_not_installed)
 
     LaunchedEffect(state.message) {
         val m = state.message ?: return@LaunchedEffect
@@ -363,7 +365,7 @@ private fun PackScreens(
             try {
                 addLauncher.launch(WhatsApp.addPackIntent(pack, pkg))
             } catch (e: ActivityNotFoundException) {
-                vm.showMessage(context.getString(R.string.msg_whatsapp_update_needed))
+                vm.showMessage(updateWhatsApp)
             }
         }
         PackContent(
@@ -382,7 +384,7 @@ private fun PackScreens(
             onAddToWhatsApp = {
                 val apps = WhatsApp.installedApps(context)
                 when (apps.size) {
-                    0 -> vm.showMessage(context.getString(R.string.msg_whatsapp_not_installed))
+                    0 -> vm.showMessage(whatsAppMissing)
                     1 -> launchAdd(apps[0].first)
                     else -> chooseApp = apps
                 }
