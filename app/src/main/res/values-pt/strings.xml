@@ -128,7 +128,7 @@
     <string name="share_pack_meta_animated_full">%1$d/%2$d · animado · cheio</string>
     <string name="share_new_pack">＋&#160; Novo pacote</string>
     <string name="share_new_animated_pack">＋&#160; Novo pacote animado</string>
-    <plurals name="share_new_pack_desc">
+    <plurals name="share_new_pack_desc" tools:ignore="ImpliedQuantity">
         <item quantity="one">Criar um pacote e adicionar.</item>
         <item quantity="many">Criar um pacote e adicionar todas.</item>
         <item quantity="other">Criar um pacote e adicionar todas.</item>
