@@ -16,5 +16,12 @@ for fn in ("getTypeFromMessage", "getMediaTypeFromMessage"):
     if s.count(old) != 1:
         sys.exit(f"patch failed: pattern for {fn} not found once (whatsmeow changed?)")
     s = s.replace(old, new)
+# Message to yourself: recipient and own account are the same, so every device was added twice.
+old = "[]types.JID{to, ownID.ToNonAD()},"
+new = "slices.Compact([]types.JID{to, ownID.ToNonAD()}),"
+if new not in s:
+    if s.count(old) != 1:
+        sys.exit("patch failed: sendDM recipients not found once (whatsmeow changed?)")
+    s = s.replace(old, new)
 p.write_text(s)
 print("whatsmeow patched")
