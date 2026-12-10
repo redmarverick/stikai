@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.stikai.R
@@ -179,10 +180,11 @@ private fun App(sharedUris: List<Uri>, onSharedTaken: () -> Unit, vm: PacksViewM
             }
         }
     }
+    val unsupportedFile = stringResource(R.string.msg_unsupported_file)
     LaunchedEffect(sharedKind, sharedUris) {
         if (sharedKind == SharedKind.Unsupported) {
             // Launched in the app scope: onSharedTaken() changes this effect's key and would cancel it.
-            appScope.launch { snackbar.showSnackbar(context.getString(R.string.msg_unsupported_file)) }
+            appScope.launch { snackbar.showSnackbar(unsupportedFile) }
             onSharedTaken()
         }
         if (sharedKind == SharedKind.Audio) {
