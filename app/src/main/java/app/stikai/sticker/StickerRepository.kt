@@ -219,8 +219,9 @@ class StickerRepository(private val context: Context) {
         val frames = when {
             mime.startsWith("video/") -> AnimatedWebp.fromVideo(context, uri, startMs, durMs, framing)
             mime == "image/gif" -> AnimatedWebp.fromGif(context, uri, framing)
-            mime.startsWith("image/") -> decode(uri, if (framing.crop) 1536 else 512)?.let { b ->
-                val f = if (framing.crop) AnimatedWebp.scale(b, framing) else fitSquare(b, 512); b.recycle()
+            mime.startsWith("image/") -> AnimatedWebp.loadImage(context, uri, framing)?.let { b ->
+                val f = AnimatedWebp.scale(b, framing)
+                if (f !== b) b.recycle()
                 AnimatedWebp.Frames(listOf(f, f.copy(f.config ?: Bitmap.Config.ARGB_8888, false)), 500)
             }
             else -> null

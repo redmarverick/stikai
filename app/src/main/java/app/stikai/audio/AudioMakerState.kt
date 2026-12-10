@@ -19,7 +19,12 @@ import java.io.File
 enum class VisualKind { Video, Gif, Image }
 
 /** A picked file. [width]/[height] are the shown size (rotation applied); 0 when unknown. */
-data class Media(val uri: Uri, val mime: String, val durationMs: Long, val name: String, val width: Int = 0, val height: Int = 0)
+data class Media(val uri: Uri, val mime: String, val durationMs: Long, val name: String, val width: Int = 0, val height: Int = 0) {
+    /** Shown aspect ratio (width / height), falling back to 16:9 for video and 1:1 otherwise when unknown. */
+    fun aspectRatio(kind: VisualKind): Float =
+        if (width > 0 && height > 0) width.toFloat() / height
+        else if (kind == VisualKind.Video) 16f / 9f else 1f
+}
 
 /** What the audio maker screen renders. [visualKind] is null when no picture is selected. */
 data class AudioMakerUi(
@@ -88,12 +93,7 @@ class AudioMakerState(
 
     /** A new trim or crop makes the old sticker out of date. */
     fun changeRange(r: ClosedFloatingPointRange<Float>) { if (r != range) { range = r; clearResult() } }
-    fun changeCrop(c: Boolean) { if (c != framing.crop) { framing = framing.copy(crop = c); clearResult() } }
-    /** Moves the Fill square; x, y are 0..1 (0.5 = centre). */
-    fun changePosition(x: Float, y: Float) {
-        val f = framing.copy(x = x.coerceIn(0f, 1f), y = y.coerceIn(0f, 1f))
-        if (f != framing) { framing = f; clearResult() }
-    }
+    fun changeFraming(f: Framing) { if (f != framing) { framing = f; clearResult() } }
     private fun clearResult() { if (!busy) result = null }
 
     /** Starts again with an empty form (the made sticker stays in the library). */
@@ -112,7 +112,7 @@ class AudioMakerState(
         visual = media
         visualKind = kind
         tab = kind
-        framing = framing.copy(x = 0.5f, y = 0.5f)
+        framing = Framing().withMode(framing.mode, media.aspectRatio(kind))
         result = null
         resetRange()
     }

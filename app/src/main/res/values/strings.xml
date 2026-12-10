@@ -80,6 +80,7 @@
     <string name="cd_sticker_number">Sticker %1$d</string>
     <string name="cd_add_sticker">Add sticker</string>
     <string name="cd_audio_sticker">Audio sticker</string>
+    <string name="cd_crop_handle">Crop corner</string>
     <string name="pack_delete">Delete pack</string>
     <string name="pack_subtitle_animated">Animated pack · videos and GIFs · %1$d/%2$d</string>
     <string name="pack_subtitle_still">Sticker pack · images · %1$d/%2$d</string>
@@ -98,7 +99,6 @@
     <string name="clip_editor_title">New sticker</string>
     <string name="clip_stop">■ Stop</string>
     <string name="clip_play_part">▶ Play part</string>
-    <string name="clip_drag_to_move">Drag to move</string>
     <string name="clip_editor_hint">WhatsApp allows 500 KB per animated sticker: 2–4 seconds work best.</string>
     <string name="clip_editor_add">Add to pack</string>
     <string name="whatsapp_choice_title">Add to which app?</string>
@@ -158,8 +158,13 @@
     <string name="audio_maker_more_options_closed">▸ More options</string>
     <string name="audio_maker_linked_to">Linked to +%1$s</string>
     <string name="audio_maker_unlink">Unlink this app from WhatsApp</string>
-    <string name="framing_fit">Fit (whole)</string>
-    <string name="framing_fill">Fill (drag to move)</string>
+    <string name="framing_whole">Whole</string>
+    <string name="framing_free">Free</string>
+    <string name="framing_1_1" translatable="false">1:1</string>
+    <string name="framing_4_3" translatable="false">4:3</string>
+    <string name="framing_3_4" translatable="false">3:4</string>
+    <string name="framing_16_9" translatable="false">16:9</string>
+    <string name="framing_9_16" translatable="false">9:16</string>
     <string name="result_created">✓ Sticker created</string>
     <string name="result_summary">Tap it to hear it. %1$d s · %2$d KB. Saved in My audio stickers.</string>
     <string name="result_other_chat">Other chat…</string>

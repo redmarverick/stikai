@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import app.stikai.R
 import java.io.ByteArrayOutputStream
+import kotlin.math.roundToInt
 
 /**
  * Makes animated WebP stickers from video or GIF without native libraries:
@@ -22,13 +23,6 @@ import java.io.ByteArrayOutputStream
  * WhatsApp limits for animated stickers: 512x512, < 500 KB, total duration <= 10 s,
  * each frame >= 8 ms.
  */
-/**
- * How the picture goes into the 512×512 square.
- * Fit: the whole picture, transparent bars. Fill ([crop]): a square cut; [x], [y] (0..1) place the cut
- * along the long side (0 = left/top, 0.5 = centre, 1 = right/bottom).
- */
-data class Framing(val crop: Boolean = false, val x: Float = 0.5f, val y: Float = 0.5f)
-
 object AnimatedWebp {
     const val SIZE = 512
     const val MAX_BYTES = 500 * 1024
@@ -74,8 +68,11 @@ object AnimatedWebp {
                 lastError = e
             }
             // 2. Fallback: MediaMetadataRetriever, one frame at a time.
-            // Fit: the frame fits in 512. Fill: the shorter side must still be >= 512 after the cut.
-            val bound = if (framing.crop) SIZE * 2 else SIZE
+            val vw = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+            val vh = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+            val vrot = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            val (dw, dh) = if (vrot == 90 || vrot == 270) vh to vw else vw to vh
+            val bound = framing.loadBound(dw, dh, SIZE)
             val out = ArrayList<Bitmap>(count)
             for (i in 0 until count) {
                 val us = (startMs + i * step + step / 2) * 1000
@@ -84,8 +81,9 @@ object AnimatedWebp {
                         ?: frameAt(r, us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, bound)
                 } catch (e: Throwable) { lastError = e; null }
                 if (f != null) {
-                    out.add(scale(f, framing))
-                    f.recycle()
+                    val s = scale(f, framing)
+                    if (s !== f) f.recycle()
+                    out.add(s)
                 }
                 onProgress((i + 1f) / count)
             }
@@ -137,7 +135,8 @@ object AnimatedWebp {
             full.eraseColor(Color.TRANSPARENT)
             movie.setTime((i * step).toInt())
             movie.draw(c, 0f, 0f)
-            out.add(scale(full, framing))
+            val s = scale(full, framing)
+            out.add(if (s === full) s.copy(Bitmap.Config.ARGB_8888, false) else s)
         }
         full.recycle()
         return Frames(out, maxOf(8, (useMs / count).toInt()))
@@ -147,11 +146,18 @@ object AnimatedWebp {
      * Loads a picture at about [maxSide] px: large photos (50+ MP, HEIC) do not use much memory, and the
      * camera rotation (EXIF) is applied. Android 9+: ImageDecoder; older: BitmapFactory with sampling.
      */
-    fun loadImage(ctx: Context, uri: Uri, maxSide: Int): Bitmap? {
+    fun loadImage(ctx: Context, uri: Uri, maxSide: Int): Bitmap? = loadImage(ctx, uri) { _, _ -> maxSide }
+
+    /** Loads a picture sized to keep [framing] sharp at [SIZE] px (capped at 2048 px). */
+    fun loadImage(ctx: Context, uri: Uri, framing: Framing): Bitmap? =
+        loadImage(ctx, uri) { w, h -> framing.loadBound(w, h, SIZE) }
+
+    private fun loadImage(ctx: Context, uri: Uri, boundFor: (Int, Int) -> Int): Bitmap? {
         if (Build.VERSION.SDK_INT >= 28) {
             return try {
                 android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
                     val w = info.size.width; val h = info.size.height
+                    val maxSide = boundFor(w, h)
                     val s = maxSide.toFloat() / maxOf(w, h)
                     if (s < 1f) d.setTargetSize(maxOf(1, (w * s).toInt()), maxOf(1, (h * s).toInt()))
                     d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
@@ -160,7 +166,8 @@ object AnimatedWebp {
         }
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0) return null
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val maxSide = boundFor(bounds.outWidth, bounds.outHeight)
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= maxSide && bounds.outHeight / (sample * 2) >= maxSide) sample *= 2
         val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
@@ -168,23 +175,22 @@ object AnimatedWebp {
     }
 
     /**
-     * fit: the longer side becomes 512 (letterbox is added at encode time).
-     * crop: the shorter side becomes 512 and the centre 512x512 is kept.
+     * Crops [src] to [framing] and scales it so the longer side is [SIZE] (centring on the 512×512
+     * transparent canvas happens in [encode]). May return [src] if no crop or resize is needed.
      */
     fun scale(src: Bitmap, framing: Framing = Framing()): Bitmap {
-        val crop = framing.crop
-        val s = if (crop) maxOf(SIZE.toFloat() / src.width, SIZE.toFloat() / src.height)
-        else minOf(SIZE.toFloat() / src.width, SIZE.toFloat() / src.height)
-        val w = (src.width * s).toInt().coerceAtLeast(1)
-        val h = (src.height * s).toInt().coerceAtLeast(1)
-        val scaled = Bitmap.createScaledBitmap(src, w, h, true)
-        if (!crop || (w <= SIZE && h <= SIZE)) return scaled
-        val cw = minOf(w, SIZE); val ch = minOf(h, SIZE)
-        val left = ((w - cw) * framing.x.coerceIn(0f, 1f)).toInt()
-        val top = ((h - ch) * framing.y.coerceIn(0f, 1f)).toInt()
-        val out = Bitmap.createBitmap(scaled, left, top, cw, ch)
-        if (out !== scaled) scaled.recycle()
-        return out
+        val l = (framing.left * src.width).roundToInt().coerceIn(0, (src.width - 1).coerceAtLeast(0))
+        val t = (framing.top * src.height).roundToInt().coerceIn(0, (src.height - 1).coerceAtLeast(0))
+        val r = (framing.right * src.width).roundToInt().coerceIn(l + 1, src.width.coerceAtLeast(1))
+        val b = (framing.bottom * src.height).roundToInt().coerceIn(t + 1, src.height.coerceAtLeast(1))
+        val cw = r - l
+        val ch = b - t
+        val cropped = if (l == 0 && t == 0 && cw == src.width && ch == src.height) src
+        else Bitmap.createBitmap(src, l, t, cw, ch)
+        val (outW, outH) = framing.outputSize(src.width, src.height, SIZE)
+        val scaled = Bitmap.createScaledBitmap(cropped, outW, outH, true)
+        if (cropped !== src && cropped !== scaled) cropped.recycle()
+        return scaled
     }
 
     /**

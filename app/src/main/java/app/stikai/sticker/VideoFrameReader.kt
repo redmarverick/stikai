@@ -27,7 +27,7 @@ object VideoFrameReader {
 
     /**
      * @param fps frames per second to keep; frames are taken at startMs + k / fps.
-     * @param side 512: Fit = the longer side is [side]; Fill (crop) = a centred [side]×[side] square.
+     * @param side 512: the cropped rectangle is scaled so its longer side is [side].
      */
     fun read(
         ctx: Context, uri: Uri, startMs: Long, durMs: Long, fps: Int, maxFrames: Int,
@@ -107,34 +107,24 @@ object VideoFrameReader {
         return out
     }
 
-    /** YUV image -> ARGB bitmap of the shown size (rotation, Fit or Fill), sampling only the needed pixels. */
+    /** YUV image -> ARGB bitmap of the cropped region (rotation applied), sampling only the needed pixels. */
     private fun toBitmap(img: Image, rotation: Int, framing: Framing, side: Int): Bitmap {
-        val crop = framing.crop
         val cr = img.cropRect
         val srcW = cr.width(); val srcH = cr.height()
-        val turned = rotation == 90 || rotation == 270
+        val rot = ((rotation % 360) + 360) % 360
+        val turned = rot == 90 || rot == 270
         val dispW = if (turned) srcH else srcW
         val dispH = if (turned) srcW else srcH
-        // Region (in shown coordinates) and output size.
-        val (regW, regH, outW, outH) = if (crop) {
-            val m = minOf(dispW, dispH); listOf(m, m, side, side)
-        } else {
-            val s = side.toFloat() / maxOf(dispW, dispH)
-            listOf(dispW, dispH, (dispW * s).roundToInt().coerceAtLeast(1), (dispH * s).roundToInt().coerceAtLeast(1))
-        }
-        // The same region in source (not rotated) coordinates. The shown picture is the source turned
-        // clockwise by [rotation], so the position fractions turn the other way.
-        val rw = if (turned) regH else regW
-        val rh = if (turned) regW else regH
-        val fx = framing.x.coerceIn(0f, 1f); val fy = framing.y.coerceIn(0f, 1f)
-        val (sfx, sfy) = when (rotation) {
-            90 -> fy to (1f - fx)
-            180 -> (1f - fx) to (1f - fy)
-            270 -> (1f - fy) to fx
-            else -> fx to fy
-        }
-        val rl = cr.left + ((srcW - rw) * sfx).toInt()
-        val rt = cr.top + ((srcH - rh) * sfy).toInt()
+        val (outW, outH) = framing.outputSize(dispW, dispH, side)
+        val sr = framing.sourceRect(rot)
+        val sl = (sr.left * srcW).roundToInt().coerceIn(0, (srcW - 1).coerceAtLeast(0))
+        val st = (sr.top * srcH).roundToInt().coerceIn(0, (srcH - 1).coerceAtLeast(0))
+        val sRight = (sr.right * srcW).roundToInt().coerceIn(sl + 1, srcW.coerceAtLeast(1))
+        val sBottom = (sr.bottom * srcH).roundToInt().coerceIn(st + 1, srcH.coerceAtLeast(1))
+        val rl = cr.left + sl
+        val rt = cr.top + st
+        val rw = sRight - sl
+        val rh = sBottom - st
         val ow = if (turned) outH else outW
         val oh = if (turned) outW else outH
 
@@ -161,8 +151,8 @@ object VideoFrameReader {
             }
         }
         val bmp = Bitmap.createBitmap(px, ow, oh, Bitmap.Config.ARGB_8888)
-        if (rotation == 0) return bmp
-        val turnedBmp = Bitmap.createBitmap(bmp, 0, 0, ow, oh, Matrix().apply { postRotate(rotation.toFloat()) }, true)
+        if (rot == 0) return bmp
+        val turnedBmp = Bitmap.createBitmap(bmp, 0, 0, ow, oh, Matrix().apply { postRotate(rot.toFloat()) }, true)
         if (turnedBmp !== bmp) bmp.recycle()
         return turnedBmp
     }

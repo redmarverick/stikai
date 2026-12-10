@@ -7,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +55,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.stikai.R
+import app.stikai.sticker.CropMode
+import app.stikai.sticker.Framing
 import kotlinx.coroutines.launch
 
 /** Wiring: engine, maker state, shared sticker actions and system pickers -> [AudioMakerContent]. */
@@ -120,8 +124,7 @@ fun AudioMakerScreen(
         onPickAudio = { pickFile.launch("audio/*") },
         onRemoveAudio = { maker.setAudio(null) },
         onRangeChange = maker::changeRange,
-        onCropChange = maker::changeCrop,
-        onPosition = maker::changePosition,
+        onFraming = maker::changeFraming,
         onCreate = maker::create,
         onQuickSend = { c -> result?.let { actions.send(it, c) } },
         onMoreChats = { sendSheet = true },
@@ -157,8 +160,7 @@ fun AudioMakerContent(
     onPickAudio: () -> Unit,
     onRemoveAudio: () -> Unit,
     onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit,
-    onCropChange: (Boolean) -> Unit,
-    onPosition: (Float, Float) -> Unit,
+    onFraming: (Framing) -> Unit,
     onCreate: () -> Unit,
     onQuickSend: (WaChat) -> Unit,
     onMoreChats: () -> Unit,
@@ -236,12 +238,12 @@ fun AudioMakerContent(
                     )
                 }
 
-                // ---- Square preview = the sticker, with live Fit / Fill.
+                // ---- Square preview with interactive crop overlay.
                 ClipPreview(
                     kind = ui.tab, visual = ui.visual, audio = ui.audio, range = ui.range, framing = ui.framing,
-                    playing = playing, onFinished = { playing = false }, onPosition = onPosition,
+                    playing = playing, onFinished = { playing = false }, onFraming = onFraming,
                 )
-                FramingToggle(ui.framing.crop, onCropChange)
+                FramingToggle(ui.framing, ui.visual.aspectRatio(ui.tab), onFraming)
             }
 
             if (ui.timedMs > 0) {
@@ -339,18 +341,31 @@ private fun ResultCard(
     }
 }
 
-/** Fit (whole picture) / Fill (square that you can move). Shared with the sticker-pack editor. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Crop mode selector: Whole, Free and common aspect ratios. Shared with the sticker-pack editor. */
 @Composable
-fun FramingToggle(crop: Boolean, onCropChange: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(selected = !crop, onClick = { onCropChange(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-            Text(stringResource(R.string.framing_fit))
-        }
-        SegmentedButton(selected = crop, onClick = { onCropChange(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-            Text(stringResource(R.string.framing_fill))
+fun FramingToggle(framing: Framing, aspectRatio: Float, onFraming: (Framing) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CropMode.entries.forEach { mode ->
+            FilterChip(
+                selected = framing.mode == mode,
+                onClick = { if (mode != framing.mode) onFraming(framing.withMode(mode, aspectRatio)) },
+                label = { Text(stringResource(mode.labelRes)) },
+            )
         }
     }
+}
+
+private val CropMode.labelRes get() = when (this) {
+    CropMode.Whole -> R.string.framing_whole
+    CropMode.Free -> R.string.framing_free
+    CropMode.Square -> R.string.framing_1_1
+    CropMode.R4x3 -> R.string.framing_4_3
+    CropMode.R3x4 -> R.string.framing_3_4
+    CropMode.R16x9 -> R.string.framing_16_9
+    CropMode.R9x16 -> R.string.framing_9_16
 }
 
 private val VisualKind.labelRes get() = when (this) {

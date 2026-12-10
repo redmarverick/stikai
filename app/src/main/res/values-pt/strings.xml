@@ -81,6 +81,7 @@
     <string name="cd_sticker_number">Figurinha %1$d</string>
     <string name="cd_add_sticker">Adicionar figurinha</string>
     <string name="cd_audio_sticker">Figurinha com som</string>
+    <string name="cd_crop_handle">Canto do recorte</string>
     <string name="pack_delete">Excluir pacote</string>
     <string name="pack_subtitle_animated">Pacote animado · vídeos e GIFs · %1$d/%2$d</string>
     <string name="pack_subtitle_still">Pacote de figurinhas · imagens · %1$d/%2$d</string>
@@ -100,7 +101,6 @@
     <string name="clip_editor_title">Nova figurinha</string>
     <string name="clip_stop">■ Parar</string>
     <string name="clip_play_part">▶ Reproduzir</string>
-    <string name="clip_drag_to_move">Arraste para mover</string>
     <string name="clip_editor_hint">O WhatsApp permite até 500 KB por figurinha animada: de 2 a 4 segundos funciona melhor.</string>
     <string name="clip_editor_add">Adicionar ao pacote</string>
     <string name="whatsapp_choice_title">Adicionar em qual app?</string>
@@ -163,8 +163,8 @@
     <string name="audio_maker_more_options_closed">▸ Mais opções</string>
     <string name="audio_maker_linked_to">Conectado a +%1$s</string>
     <string name="audio_maker_unlink">Desconectar este app do WhatsApp</string>
-    <string name="framing_fit">Inteira</string>
-    <string name="framing_fill">Preencher (arraste)</string>
+    <string name="framing_whole">Inteira</string>
+    <string name="framing_free">Livre</string>
     <string name="result_created">✓ Figurinha criada</string>
     <string name="result_summary">Toque para ouvir. %1$d s · %2$d KB. Salva em Minhas figurinhas com som.</string>
     <string name="result_other_chat">Outra conversa…</string>

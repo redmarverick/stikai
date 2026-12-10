@@ -95,7 +95,7 @@ object SoundStickerMaker {
 
     /** An image as a 2-frame animation (WhatsApp sound stickers are animated). */
     private fun stillFrames(ctx: Context, uri: Uri, framing: Framing): AnimatedWebp.Frames? {
-        val src = AnimatedWebp.loadImage(ctx, uri, if (framing.crop) 1536 else 512) ?: return null
+        val src = AnimatedWebp.loadImage(ctx, uri, framing) ?: return null
         val f = AnimatedWebp.scale(src, framing)
         if (f !== src) src.recycle()
         return AnimatedWebp.Frames(listOf(f, f.copy(f.config ?: Bitmap.Config.ARGB_8888, false)), 1000)

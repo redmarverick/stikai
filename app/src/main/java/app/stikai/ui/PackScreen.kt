@@ -309,8 +309,8 @@ private fun StickerSheet(
 }
 
 /**
- * Editor for one video or GIF before it goes into an animated pack: square preview, Fit / Fill with a movable
- * square, and trim (WhatsApp animated stickers: up to 10 s and 500 KB, so short parts work best).
+ * Editor for one video or GIF before it goes into an animated pack: square preview with crop overlay
+ * and trim (WhatsApp animated stickers: up to 10 s and 500 KB, so short parts work best).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -345,9 +345,9 @@ fun ClipEditorDialog(uri: Uri, onAdd: (startMs: Long, durMs: Long, framing: Fram
                 ClipPreview(
                     kind = kind, visual = media, audio = null, range = range, framing = framing,
                     playing = playing, onFinished = { playing = false },
-                    onPosition = { x, y -> framing = framing.copy(x = x, y = y) },
+                    onFraming = { framing = it },
                 )
-                FramingToggle(framing.crop) { framing = framing.copy(crop = it) }
+                FramingToggle(framing, media.aspectRatio(kind)) { framing = it }
                 if (kind == VisualKind.Video && media.durationMs > 0) {
                     RangeSlider(
                         value = range,
