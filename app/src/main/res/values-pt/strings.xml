@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Brands -->
     <string name="brand_whatsapp">WhatsApp</string>
     <string name="brand_whatsapp_business">WhatsApp Business</string>
@@ -108,7 +108,8 @@
     <!-- Share target sheet -->
     <string name="share_use_video">Usar este vídeo para…</string>
     <string name="share_use_gif">Usar este GIF para…</string>
-    <plurals name="share_use_images">
+    <!-- Never shown with 0 images. -->
+    <plurals name="share_use_images" tools:ignore="ImpliedQuantity">
         <item quantity="one">Usar esta imagem para…</item>
         <item quantity="many">Usar estas %1$d imagens para…</item>
         <item quantity="other">Usar estas %1$d imagens para…</item>
