@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
+import app.stikai.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -125,11 +126,11 @@ class StickerRepository(private val context: Context) {
     suspend fun addClip(id: String, uri: Uri, startMs: Long, durMs: Long, framing: Framing): AddResult =
         withContext(Dispatchers.IO) {
             val arr = PackStore.load(context)
-            val p = PackStore.find(arr, id) ?: return@withContext AddResult(0, 1, 0, "Pack not found")
+            val p = PackStore.find(arr, id) ?: return@withContext AddResult(0, 1, 0, context.getString(R.string.err_pack_not_found))
             val stickers = p.getJSONArray("stickers")
             if (stickers.length() >= StickerPack.MAX_STICKERS) return@withContext AddResult(0, 0, 1)
             val bytes = try {
-                toAnimatedWebp(uri, startMs, durMs, framing) ?: error("The sticker is too big for WhatsApp (500 KB). Make the part shorter.")
+                toAnimatedWebp(uri, startMs, durMs, framing) ?: error(context.getString(R.string.err_animated_sticker_too_big))
             } catch (e: Throwable) {
                 return@withContext AddResult(0, 1, 0, e.message ?: e.javaClass.simpleName)
             }

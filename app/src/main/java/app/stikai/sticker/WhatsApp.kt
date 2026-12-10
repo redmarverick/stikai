@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import app.stikai.BuildConfig
+import app.stikai.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -32,7 +33,10 @@ object WhatsApp {
 
     /** Installed WhatsApp apps, as (package, name). */
     fun installedApps(ctx: Context): List<Pair<String, String>> =
-        listOf(CONSUMER to "WhatsApp", BUSINESS to "WhatsApp Business").filter { isInstalled(ctx, it.first) }
+        listOf(
+            CONSUMER to ctx.getString(R.string.brand_whatsapp),
+            BUSINESS to ctx.getString(R.string.brand_whatsapp_business),
+        ).filter { isInstalled(ctx, it.first) }
 
     /** True when the pack is in at least one installed WhatsApp app. */
     suspend fun isAdded(ctx: Context, packId: String): Boolean = withContext(Dispatchers.IO) {

@@ -1,3 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Stikaí</string>
+    <string name="app_name" translatable="false">Stikaí</string>
+
+    <!-- Brands -->
+    <string name="brand_whatsapp">WhatsApp</string>
+    <string name="brand_whatsapp_business">WhatsApp Business</string>
+
+    <!-- Common actions & labels -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_create">Create</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_done">Done</string>
+    <string name="action_download">Download</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_export">Export</string>
+    <string name="action_save">Save</string>
+    <string name="action_select">Select</string>
+    <string name="action_change">Change</string>
+    <string name="action_send">Send</string>
+    <string name="status_saved">Saved ✓</string>
+    <string name="status_working">Working…</string>
+    <string name="chat_me">Me</string>
+    <string name="send_to">Send to</string>
+    <string name="duration_seconds_decimal">%1$.1f s</string>
+    <string name="default_file_name">file</string>
+    <string name="default_pack_name">My stickers</string>
+    <string name="default_audio_pack_name">My audio stickers</string>
+    <string name="field_pack_name">Pack name</string>
+    <string name="field_publisher">Publisher</string>
+
+    <!-- Manifest share target -->
+    <string name="share_add_to_pack">Add to sticker pack</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_whatsapp">WhatsApp connection</string>
+    <string name="notif_linking_whatsapp">Linking WhatsApp… type the code in WhatsApp.</string>
+    <string name="notif_sending_sticker">Sending sticker…</string>
+
+    <!-- Home screen -->
+    <string name="home_whatsapp_linked">WhatsApp linked (+%1$s) ✓</string>
+    <string name="home_whatsapp_unlinked">WhatsApp not linked yet. You link it when you send the first audio sticker.</string>
+    <string name="home_update_available">Update available: %1$s</string>
+    <string name="home_update_subtitle">Tap to download the new APK, then open it to install.</string>
+    <string name="home_audio_card_title">🔊&#160; Audio sticker</string>
+    <string name="home_audio_card_body">A video, GIF or image with any sound. It plays the sound in WhatsApp when someone taps it.</string>
+    <string name="home_audio_card_button">Make an audio sticker</string>
+    <string name="home_section_my_audio_stickers">My audio stickers</string>
+    <string name="home_audio_empty">Audio stickers that you make show here. Tap one to hear it and send it again.</string>
+    <string name="home_section_sticker_packs">Sticker packs</string>
+    <string name="home_new_pack">New pack</string>
+    <string name="home_packs_empty">A pack is a set of 3 to 30 stickers (no sound) that you add to the WhatsApp sticker tray. Make one from images, or from videos and GIFs (animated).</string>
+    <plurals name="pack_row_subtitle_still">
+        <item quantity="one">%1$s · %2$d sticker</item>
+        <item quantity="other">%1$s · %2$d stickers</item>
+    </plurals>
+    <plurals name="pack_row_subtitle_animated">
+        <item quantity="one">%1$s · %2$d sticker · animated</item>
+        <item quantity="other">%1$s · %2$d stickers · animated</item>
+    </plurals>
+    <string name="pack_status_in_whatsapp">✓ In WhatsApp</string>
+    <string name="pack_status_has_changes">Changes to add</string>
+    <string name="pack_status_not_added">Not added</string>
+    <plurals name="pack_status_needs_more">
+        <item quantity="one">Needs %1$d more</item>
+        <item quantity="other">Needs %1$d more</item>
+    </plurals>
+
+    <!-- Create pack dialog -->
+    <string name="create_pack_title">New sticker pack</string>
+    <string name="create_pack_animated">Animated pack</string>
+    <string name="create_pack_animated_desc">Video and GIF become moving stickers.</string>
+    <string name="create_pack_still_desc">Still images only.</string>
+
+    <!-- Pack screen -->
+    <string name="cd_more">More</string>
+    <string name="cd_tray_icon">Tray icon</string>
+    <string name="cd_sticker">Sticker</string>
+    <string name="cd_sticker_number">Sticker %1$d</string>
+    <string name="cd_add_sticker">Add sticker</string>
+    <string name="cd_audio_sticker">Audio sticker</string>
+    <string name="pack_delete">Delete pack</string>
+    <string name="pack_subtitle_animated">Animated pack · videos and GIFs · %1$d/%2$d</string>
+    <string name="pack_subtitle_still">Sticker pack · images · %1$d/%2$d</string>
+    <string name="pack_tray_icon">tray icon</string>
+    <string name="pack_tray_placeholder">Made from\nsticker 1</string>
+    <string name="pack_delete_title">Delete \"%1$s\"?</string>
+    <string name="pack_delete_body">This removes the pack from this app. WhatsApp can keep its copy.</string>
+    <plurals name="pack_add_more_to_whatsapp">
+        <item quantity="one">Add %1$d more sticker to send to WhatsApp</item>
+        <item quantity="other">Add %1$d more stickers to send to WhatsApp</item>
+    </plurals>
+    <string name="pack_add_changes_to_whatsapp">Add changes to WhatsApp</string>
+    <string name="pack_add_to_whatsapp">Add to WhatsApp</string>
+    <string name="sticker_sheet_emojis">Emojis (1 to 3) · %1$s</string>
+    <string name="sticker_sheet_remove">Remove sticker</string>
+    <string name="clip_editor_title">New sticker</string>
+    <string name="clip_stop">■ Stop</string>
+    <string name="clip_play_part">▶ Play part</string>
+    <string name="clip_drag_to_move">Drag to move</string>
+    <string name="clip_editor_hint">WhatsApp allows 500 KB per animated sticker: 2–4 seconds work best.</string>
+    <string name="clip_editor_add">Add to pack</string>
+    <string name="whatsapp_choice_title">Add to which app?</string>
+
+    <!-- Share target sheet -->
+    <string name="share_use_video">Use this video for…</string>
+    <string name="share_use_gif">Use this GIF for…</string>
+    <plurals name="share_use_images">
+        <item quantity="one">Use this image for…</item>
+        <item quantity="other">Use these %1$d images for…</item>
+    </plurals>
+    <string name="share_use_sound">Use this sound for…</string>
+    <string name="share_use_file">Use this file for…</string>
+    <string name="share_audio_sticker_video_desc">A sticker that plays this video\'s sound (or another sound).</string>
+    <string name="share_audio_sticker_other_desc">Add a sound to it.</string>
+    <string name="share_section_packs">Sticker packs (no sound)</string>
+    <string name="share_no_packs">You have no packs yet.</string>
+    <string name="share_no_animated_packs">You have no animated packs yet.</string>
+    <string name="share_add_to_pack_named">Add to \"%1$s\"</string>
+    <string name="share_pack_meta">%1$d/%2$d</string>
+    <string name="share_pack_meta_animated">%1$d/%2$d · animated</string>
+    <string name="share_pack_meta_full">%1$d/%2$d · full</string>
+    <string name="share_pack_meta_animated_full">%1$d/%2$d · animated · full</string>
+    <string name="share_new_pack">＋&#160; New pack</string>
+    <string name="share_new_animated_pack">＋&#160; New animated pack</string>
+    <plurals name="share_new_pack_desc">
+        <item quantity="one">Make a pack and add it.</item>
+        <item quantity="other">Make a pack and add them.</item>
+    </plurals>
+
+    <!-- Audio sticker maker -->
+    <string name="audio_maker_title">New audio sticker</string>
+    <string name="visual_kind_video">Video</string>
+    <string name="visual_kind_gif">GIF</string>
+    <string name="visual_kind_image">Image</string>
+    <string name="audio_maker_step_video">Choose a video</string>
+    <string name="audio_maker_step_gif">Choose a GIF</string>
+    <string name="audio_maker_step_image">Choose an image</string>
+    <string name="audio_maker_select_video">Select a video</string>
+    <string name="audio_maker_select_gif">Select a GIF</string>
+    <string name="audio_maker_select_image">Select an image</string>
+    <string name="audio_maker_video_unreadable">Cannot read this video. Try another file.</string>
+    <string name="audio_maker_picture">Picture</string>
+    <string name="audio_maker_sound_video_own">Sound: the video\'s own sound</string>
+    <string name="audio_maker_sound_custom">Sound: %1$s</string>
+    <string name="audio_maker_use_other_sound">Use other sound</string>
+    <string name="audio_maker_use_video_sound">Use video sound</string>
+    <string name="audio_maker_step_sound">Choose a sound</string>
+    <string name="audio_maker_select_audio">Select an audio file (MP3, M4A, WAV, OGG…)</string>
+    <string name="audio_maker_trim_hint_long">Drag the two ends to choose the part. Shorter than 10 s looks better.</string>
+    <string name="audio_maker_trim_hint_short">Drag the two ends to choose the part. 10 seconds or less works best.</string>
+    <string name="audio_maker_sticker_info_with_publisher">Sticker info: %1$s · %2$s</string>
+    <string name="audio_maker_sticker_info_no_publisher">Sticker info: %1$s · (no publisher)</string>
+    <string name="audio_maker_creating">Creating…</string>
+    <string name="audio_maker_create">Create sticker</string>
+    <string name="audio_maker_more_options_open">▾ More options</string>
+    <string name="audio_maker_more_options_closed">▸ More options</string>
+    <string name="audio_maker_linked_to">Linked to +%1$s</string>
+    <string name="audio_maker_unlink">Unlink this app from WhatsApp</string>
+    <string name="framing_fit">Fit (whole)</string>
+    <string name="framing_fill">Fill (drag to move)</string>
+    <string name="result_created">✓ Sticker created</string>
+    <string name="result_summary">Tap it to hear it. %1$d s · %2$d KB. Saved in My audio stickers.</string>
+    <string name="result_other_chat">Other chat…</string>
+    <string name="result_make_another">Make another</string>
+
+    <!-- Link card -->
+    <string name="link_connecting">Connecting to WhatsApp…</string>
+    <string name="link_type_code_title">Type this code in WhatsApp</string>
+    <string name="link_instructions">1. Copy the code. 2. Open WhatsApp → Settings → Linked devices → Link a device → Link with phone number instead. 3. Type the code. 4. Come back here: this card changes to \"Linked\". The code expires after about 2 minutes.</string>
+    <string name="link_copy_code">Copy code</string>
+    <string name="link_new_code">New code</string>
+    <string name="link_title">Link WhatsApp (one time)</string>
+    <string name="link_warning">To send audio stickers, this app becomes a linked device of your WhatsApp, like WhatsApp Web. This is not an official WhatsApp API: WhatsApp can limit or ban your account. Never use it for bulk messages. Test with a second number first if you can.</string>
+    <string name="link_phone_label">Your number with country code, e.g. +55 11 91234 5678</string>
+    <string name="link_getting_code">Getting code…</string>
+    <string name="link_get_code">Get link code</string>
+
+    <!-- Send sheet & sound sheet -->
+    <string name="send_search_chats">Search chats</string>
+    <string name="send_loading_chats">Loading chats…</string>
+    <string name="send_no_chats">No chats found. Contacts appear some minutes after linking.</string>
+    <string name="sound_sheet_tap_to_hear">Tap the sticker to hear it</string>
+    <string name="sound_sheet_meta">%1$d s · %2$d KB · %3$s</string>
+    <string name="sound_sheet_meta_sent">%1$d s · %2$d KB · %3$s · sent %4$d×</string>
+    <string name="sound_sheet_sending">Sending…</string>
+    <string name="sound_sheet_link_to_send">Link WhatsApp to send</string>
+    <string name="sound_sheet_export">Export to Downloads</string>
+    <string name="sound_sheet_delete_title">Delete this audio sticker?</string>
+    <string name="sound_sheet_delete_body">It is removed from this app. Messages that you already sent stay in WhatsApp.</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_sticker_info">Sticker info</string>
+    <string name="settings_sticker_info_desc">WhatsApp shows these in the sticker info of your audio stickers. New sticker packs use the publisher too.</string>
+    <string name="settings_publisher_label">Publisher (your name)</string>
+    <string name="settings_whatsapp_linked">Linked to +%1$s. Used only to send audio stickers.</string>
+    <string name="settings_unlink">Unlink this app</string>
+    <string name="settings_whatsapp_unlinked">Not linked. You link it when you send the first audio sticker. Sticker packs do not need a link.</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_up_to_date">You have the latest version ✓</string>
+    <string name="settings_update_failed">Cannot check: %1$s</string>
+    <string name="settings_update_available">Version %1$s is available.</string>
+    <string name="settings_update_download">Download %1$s</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_based_on">Based on Sticker Studio by kishore280 (MIT)</string>
+    <string name="settings_about_original_project">Original project</string>
+    <string name="settings_about_disclaimer">Free and open source (MIT). Not affiliated with WhatsApp or Meta. Audio stickers use a linked-device connection (whatsmeow), which is not an official API: send by hand only, never in bulk.</string>
+
+    <!-- Snackbars & progress -->
+    <string name="msg_unsupported_file">This file is not a video, GIF, image or sound.</string>
+    <string name="msg_whatsapp_update_needed">This WhatsApp cannot add sticker packs. Update WhatsApp.</string>
+    <string name="msg_whatsapp_not_installed">WhatsApp is not installed.</string>
+    <string name="msg_sent_to">Sent to %1$s ✓</string>
+    <string name="msg_not_sent">Not sent: %1$s</string>
+    <string name="msg_exported_to">Exported to %1$s/</string>
+    <string name="msg_save_failed">Save failed: %1$s</string>
+    <string name="msg_deleted">Deleted</string>
+    <plurals name="msg_converting_files">
+        <item quantity="one">Converting %1$d file…</item>
+        <item quantity="other">Converting %1$d files…</item>
+    </plurals>
+    <plurals name="msg_added_stickers">
+        <item quantity="one">Added %1$d sticker</item>
+        <item quantity="other">Added %1$d stickers</item>
+    </plurals>
+    <plurals name="msg_failed_count">
+        <item quantity="one">, %1$d failed</item>
+        <item quantity="other">, %1$d failed</item>
+    </plurals>
+    <plurals name="msg_skipped_full_count">
+        <item quantity="one">, %1$d skipped (max %2$d)</item>
+        <item quantity="other">, %1$d skipped (max %2$d)</item>
+    </plurals>
+    <string name="msg_converting">Converting…</string>
+    <string name="msg_sticker_added">Sticker added</string>
+    <string name="msg_pack_full">The pack is full (max %1$d)</string>
+    <string name="msg_not_added">Not added: %1$s</string>
+    <string name="msg_already_in_whatsapp">Already in WhatsApp ✓</string>
+    <string name="msg_added_to_whatsapp">Added to WhatsApp ✓</string>
+    <string name="msg_whatsapp_error">WhatsApp error: %1$s</string>
+    <string name="progress_reading_sound">Reading the sound…</string>
+    <string name="progress_encoding_sound">Encoding the sound…</string>
+    <string name="progress_reading_picture">Reading the picture…</string>
+    <string name="progress_reading_picture_pct">Reading the picture… %1$d%%</string>
+    <string name="progress_encoding_sticker">Encoding the sticker…</string>
+
+    <!-- Pipeline errors -->
+    <string name="err_unknown">unknown error</string>
+    <string name="err_file_no_sound">This file has no sound.</string>
+    <string name="err_opus_no_audio">The Opus encoder gave no audio.</string>
+    <string name="err_save_no_uri">Could not create file.</string>
+    <string name="err_cannot_save_sticker">Cannot save the sticker.</string>
+    <string name="err_android_10_required">Sound stickers need Android 10 or newer (Opus encoder).</string>
+    <string name="err_cannot_read_sound">Cannot read the sound (%1$s): %2$s</string>
+    <string name="err_sound_too_short">The sound part is too short.</string>
+    <string name="err_sound_too_long">The sound is too long for WhatsApp. Make it shorter.</string>
+    <string name="err_cannot_read_picture">Cannot read the picture (%1$s).</string>
+    <string name="err_sticker_too_big">The sticker is too big. Make the part shorter.</string>
+    <string name="err_github_status">GitHub answered %1$d</string>
+    <string name="err_cannot_open_video">Cannot open this video (%1$s): %2$s</string>
+    <string name="err_video_no_duration">This video has no length information (%1$s).</string>
+    <string name="err_decoder_no_frames">the phone\'s decoder gave no frames</string>
+    <string name="err_cannot_read_video_frames">Cannot read frames from this video (%1$s): %2$s. Try another video, or convert it to H.264 MP4.</string>
+    <string name="err_no_video_track">no video track</string>
+    <string name="err_unknown_format">unknown format</string>
+    <string name="err_pack_not_found">Pack not found</string>
+    <string name="err_animated_sticker_too_big">The sticker is too big for WhatsApp (500 KB). Make the part shorter.</string>
 </resources>

@@ -1,6 +1,7 @@
 package app.stikai.settings
 
 import android.content.Context
+import app.stikai.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,23 +11,21 @@ data class StickerNames(val packName: String, val publisher: String)
 
 /** Small user settings, kept in SharedPreferences. */
 class AppSettings(context: Context) {
+    private val appContext = context.applicationContext
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private fun defaultPackName(): String = appContext.getString(R.string.default_audio_pack_name)
 
     private val _names = MutableStateFlow(
         StickerNames(
-            packName = prefs.getString("packName", null) ?: DEFAULT_PACK,
+            packName = prefs.getString("packName", null) ?: defaultPackName(),
             publisher = prefs.getString("publisher", null) ?: "",
         ),
     )
     val names: StateFlow<StickerNames> = _names.asStateFlow()
 
     fun setNames(n: StickerNames) {
-        val clean = StickerNames(n.packName.trim().take(128).ifEmpty { DEFAULT_PACK }, n.publisher.trim().take(128))
+        val clean = StickerNames(n.packName.trim().take(128).ifEmpty { defaultPackName() }, n.publisher.trim().take(128))
         prefs.edit().putString("packName", clean.packName).putString("publisher", clean.publisher).apply()
         _names.value = clean
-    }
-
-    companion object {
-        const val DEFAULT_PACK = "My audio stickers"
     }
 }

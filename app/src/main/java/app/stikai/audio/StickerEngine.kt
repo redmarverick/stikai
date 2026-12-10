@@ -1,6 +1,7 @@
 package app.stikai.audio
 
 import android.content.Context
+import app.stikai.R
 import app.stikai.waengine.Engine
 import app.stikai.waengine.Listener
 import app.stikai.waengine.Waengine
@@ -86,7 +87,7 @@ class StickerEngine(context: Context) {
      * while the user is in WhatsApp; it stops when linking ends or after 3 minutes.
      */
     suspend fun pair(phone: String): String {
-        EngineService.start(appContext, "Linking WhatsApp… type the code in WhatsApp.", 180_000L)
+        EngineService.start(appContext, appContext.getString(R.string.notif_linking_whatsapp), 180_000L)
         try {
             return io { it.pairPhone(phone) }
         } catch (e: Exception) {
@@ -114,7 +115,7 @@ class StickerEngine(context: Context) {
 
     /** Sends a made sound sticker. Returns the message ID. */
     suspend fun send(chat: WaChat, s: SavedSound): String {
-        EngineService.start(appContext, "Sending sticker…", 120_000L)
+        EngineService.start(appContext, appContext.getString(R.string.notif_sending_sticker), 120_000L)
         try {
             val id = io { it.sendSoundSticker(chat.id, s.webp.path, s.ogg.path, s.seconds.toLong(), true, "🔊") }
             rememberChat(chat)

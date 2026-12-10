@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.stikai.R
 import app.stikai.sticker.StickerPack
 import app.stikai.sticker.StickerRepository
 import app.stikai.sticker.WhatsApp
@@ -26,6 +27,7 @@ data class PacksUiState(
 
 /** Screen state holder for the sticker packs. It owns the durable pack data. */
 class PacksViewModel(app: Application) : AndroidViewModel(app) {
+    private val ctx = app.applicationContext
     private val repo = StickerRepository(app)
     private val _state = MutableStateFlow(PacksUiState())
     val state: StateFlow<PacksUiState> = _state.asStateFlow()
@@ -47,7 +49,11 @@ class PacksViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun createPack(name: String, publisher: String, animated: Boolean, onCreated: (String) -> Unit) = viewModelScope.launch {
-        val id = repo.createPack(name.ifBlank { "My stickers" }, publisher.ifBlank { "Me" }, animated)
+        val id = repo.createPack(
+            name.ifBlank { ctx.getString(R.string.default_pack_name) },
+            publisher.ifBlank { ctx.getString(R.string.chat_me) },
+            animated,
+        )
         refresh().join()
         onCreated(id)
     }
@@ -59,25 +65,27 @@ class PacksViewModel(app: Application) : AndroidViewModel(app) {
 
     fun addImages(id: String, uris: List<Uri>) = viewModelScope.launch {
         if (uris.isEmpty()) return@launch
-        _state.update { it.copy(busy = true, message = "Converting ${uris.size} file(s)…") }
+        _state.update { it.copy(busy = true, message = ctx.resources.getQuantityString(R.plurals.msg_converting_files, uris.size, uris.size)) }
         val r = repo.addImages(id, uris)
         val msg = buildString {
-            append("Added ${r.added} sticker(s)")
-            if (r.failed > 0) append(", ${r.failed} failed")
+            append(ctx.resources.getQuantityString(R.plurals.msg_added_stickers, r.added, r.added))
+            if (r.failed > 0) append(ctx.resources.getQuantityString(R.plurals.msg_failed_count, r.failed, r.failed))
             r.firstError?.let { append(". ").append(it) }
-            if (r.skippedFull > 0) append(", ${r.skippedFull} skipped (max ${StickerPack.MAX_STICKERS})")
+            if (r.skippedFull > 0) append(
+                ctx.resources.getQuantityString(R.plurals.msg_skipped_full_count, r.skippedFull, r.skippedFull, StickerPack.MAX_STICKERS),
+            )
         }
         _state.update { it.copy(busy = false, message = msg) }
         refresh()
     }
 
     fun addClip(id: String, uri: Uri, startMs: Long, durMs: Long, framing: Framing) = viewModelScope.launch {
-        _state.update { it.copy(busy = true, message = "Converting…") }
+        _state.update { it.copy(busy = true, message = ctx.getString(R.string.msg_converting)) }
         val r = repo.addClip(id, uri, startMs, durMs, framing)
         val msg = when {
-            r.added > 0 -> "Sticker added"
-            r.skippedFull > 0 -> "The pack is full (max ${StickerPack.MAX_STICKERS})"
-            else -> "Not added: ${r.firstError ?: "unknown error"}"
+            r.added > 0 -> ctx.getString(R.string.msg_sticker_added)
+            r.skippedFull > 0 -> ctx.getString(R.string.msg_pack_full, StickerPack.MAX_STICKERS)
+            else -> ctx.getString(R.string.msg_not_added, r.firstError ?: ctx.getString(R.string.err_unknown))
         }
         _state.update { it.copy(busy = false, message = msg) }
         refresh()
@@ -91,8 +99,11 @@ class PacksViewModel(app: Application) : AndroidViewModel(app) {
     /** Result from WhatsApp's add-pack screen. */
     fun onWhatsAppResult(id: String, ok: Boolean, alreadyAdded: Boolean, validationError: String?) = viewModelScope.launch {
         when {
-            ok || alreadyAdded -> { repo.markAdded(id); showMessage(if (alreadyAdded) "Already in WhatsApp ✓" else "Added to WhatsApp ✓") }
-            validationError != null -> showMessage("WhatsApp error: $validationError")
+            ok || alreadyAdded -> {
+                repo.markAdded(id)
+                showMessage(ctx.getString(if (alreadyAdded) R.string.msg_already_in_whatsapp else R.string.msg_added_to_whatsapp))
+            }
+            validationError != null -> showMessage(ctx.getString(R.string.msg_whatsapp_error, validationError))
         }
         refresh()
     }

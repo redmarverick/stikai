@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.stikai.R
 import app.stikai.audio.AudioMakerScreen
 import app.stikai.audio.AudioMakerState
 import app.stikai.audio.StickerEngine
@@ -181,7 +182,7 @@ private fun App(sharedUris: List<Uri>, onSharedTaken: () -> Unit, vm: PacksViewM
     LaunchedEffect(sharedKind, sharedUris) {
         if (sharedKind == SharedKind.Unsupported) {
             // Launched in the app scope: onSharedTaken() changes this effect's key and would cancel it.
-            appScope.launch { snackbar.showSnackbar("This file is not a video, GIF, image or sound.") }
+            appScope.launch { snackbar.showSnackbar(context.getString(R.string.msg_unsupported_file)) }
             onSharedTaken()
         }
         if (sharedKind == SharedKind.Audio) {
@@ -238,7 +239,7 @@ private fun App(sharedUris: List<Uri>, onSharedTaken: () -> Unit, vm: PacksViewM
     fun checkUpdate(manual: Boolean) = appScope.launch {
         update = UpdateState.Checking
         update = try {
-            UpdateChecker.check()?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
+            UpdateChecker.check(context)?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
         } catch (e: Exception) {
             if (manual) UpdateState.Failed(e.message ?: e.javaClass.simpleName) else UpdateState.Idle
         }
@@ -360,7 +361,7 @@ private fun PackScreens(
             try {
                 addLauncher.launch(WhatsApp.addPackIntent(pack, pkg))
             } catch (e: ActivityNotFoundException) {
-                vm.showMessage("This WhatsApp cannot add sticker packs. Update WhatsApp.")
+                vm.showMessage(context.getString(R.string.msg_whatsapp_update_needed))
             }
         }
         PackContent(
@@ -379,7 +380,7 @@ private fun PackScreens(
             onAddToWhatsApp = {
                 val apps = WhatsApp.installedApps(context)
                 when (apps.size) {
-                    0 -> vm.showMessage("WhatsApp is not installed.")
+                    0 -> vm.showMessage(context.getString(R.string.msg_whatsapp_not_installed))
                     1 -> launchAdd(apps[0].first)
                     else -> chooseApp = apps
                 }

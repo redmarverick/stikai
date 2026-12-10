@@ -11,6 +11,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import android.os.Build
+import app.stikai.R
 import kotlin.math.roundToInt
 
 /**
@@ -36,7 +37,7 @@ object VideoFrameReader {
         ex.setDataSource(ctx, uri, null)
         val track = (0 until ex.trackCount).firstOrNull {
             ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
-        } ?: run { ex.release(); error("no video track") }
+        } ?: run { ex.release(); error(ctx.getString(R.string.err_no_video_track)) }
         ex.selectTrack(track)
         val fmt = ex.getTrackFormat(track)
         val mime = fmt.getString(MediaFormat.KEY_MIME)!!

@@ -63,9 +63,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.stikai.R
 import app.stikai.audio.ClipPreview
 import app.stikai.audio.FramingToggle
 import app.stikai.audio.Media
@@ -113,7 +116,7 @@ fun PackContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 title = {
                     Column {
                         Text(pack.name, maxLines = 1)
@@ -121,9 +124,9 @@ fun PackContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.cd_more)) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Delete pack") }, onClick = { menu = false; confirmDelete = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.pack_delete)) }, onClick = { menu = false; confirmDelete = true })
                     }
                 },
             )
@@ -141,8 +144,11 @@ fun PackContent(
             item(span = { GridItemSpan(3) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        (if (pack.animated) "Animated pack · videos and GIFs" else "Sticker pack · images") +
-                            " · ${pack.stickers.size}/${StickerPack.MAX_STICKERS}",
+                        stringResource(
+                            if (pack.animated) R.string.pack_subtitle_animated else R.string.pack_subtitle_still,
+                            pack.stickers.size,
+                            StickerPack.MAX_STICKERS,
+                        ),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -150,21 +156,22 @@ fun PackContent(
             }
             item(span = { GridItemSpan(3) }) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Slot(Modifier.width(120.dp), label = "tray icon") {
-                        if (pack.stickers.isNotEmpty()) StickerImage(fileOf(pack.trayFile), "tray icon", Modifier.fillMaxSize().padding(16.dp))
-                        else Text("Made from\nsticker 1", style = MaterialTheme.typography.bodySmall)
+                    Slot(Modifier.width(120.dp), label = stringResource(R.string.pack_tray_icon)) {
+                        if (pack.stickers.isNotEmpty()) StickerImage(fileOf(pack.trayFile), stringResource(R.string.cd_tray_icon), Modifier.fillMaxSize().padding(16.dp))
+                        else Text(stringResource(R.string.pack_tray_placeholder), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             itemsIndexed(List(StickerPack.MAX_STICKERS) { pack.stickers.getOrNull(it) }) { i, s ->
                 if (s != null) {
                     Slot(Modifier.clickable { openSticker = s.file }, label = "${i + 1}", badge = s.emojis.firstOrNull()) {
-                        if (pack.animated) AnimatedStickerImage(fileOf(s.file), "sticker ${i + 1}", Modifier.fillMaxSize().padding(10.dp))
-                        else StickerImage(fileOf(s.file), "sticker ${i + 1}", Modifier.fillMaxSize().padding(10.dp))
+                        val cd = stringResource(R.string.cd_sticker_number, i + 1)
+                        if (pack.animated) AnimatedStickerImage(fileOf(s.file), cd, Modifier.fillMaxSize().padding(10.dp))
+                        else StickerImage(fileOf(s.file), cd, Modifier.fillMaxSize().padding(10.dp))
                     }
                 } else {
                     Slot(Modifier.clickable(enabled = !busy, onClick = onAdd), label = "${i + 1}", faded = i > pack.stickers.size) {
-                        Icon(Icons.Filled.Add, "Add sticker", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+                        Icon(Icons.Filled.Add, stringResource(R.string.cd_add_sticker), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
                     }
                 }
             }
@@ -183,10 +190,10 @@ fun PackContent(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete \"${pack.name}\"?") },
-            text = { Text("This removes the pack from this app. WhatsApp can keep its copy.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDeletePack() }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.pack_delete_title, pack.name)) },
+            text = { Text(stringResource(R.string.pack_delete_body)) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDeletePack() }) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -197,7 +204,7 @@ private fun PackActionBar(pack: StickerPack, status: PackStatus, busy: Boolean, 
         val need = StickerPack.MIN_STICKERS - pack.stickers.size
         when (status) {
             PackStatus.InWhatsApp -> OutlinedButton(onClick = onAddToWhatsApp, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text("✓ In WhatsApp")
+                Text(stringResource(R.string.pack_status_in_whatsapp))
             }
             else -> Button(
                 onClick = onAddToWhatsApp,
@@ -207,9 +214,9 @@ private fun PackActionBar(pack: StickerPack, status: PackStatus, busy: Boolean, 
             ) {
                 Text(
                     when (status) {
-                        PackStatus.NeedsMore -> "Add $need more sticker${if (need == 1) "" else "s"} to send to WhatsApp"
-                        PackStatus.HasChanges -> "Add changes to WhatsApp"
-                        else -> "Add to WhatsApp"
+                        PackStatus.NeedsMore -> pluralStringResource(R.plurals.pack_add_more_to_whatsapp, need, need)
+                        PackStatus.HasChanges -> stringResource(R.string.pack_add_changes_to_whatsapp)
+                        else -> stringResource(R.string.pack_add_to_whatsapp)
                     },
                 )
             }
@@ -274,8 +281,9 @@ private fun StickerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (animated) AnimatedStickerImage(file, "sticker", Modifier.size(200.dp)) else StickerImage(file, "sticker", Modifier.size(200.dp))
-            Text("Emojis (1 to 3) · ${chosen.joinToString(" ")}", style = MaterialTheme.typography.titleSmall)
+            val cd = stringResource(R.string.cd_sticker)
+            if (animated) AnimatedStickerImage(file, cd, Modifier.size(200.dp)) else StickerImage(file, cd, Modifier.size(200.dp))
+            Text(stringResource(R.string.sticker_sheet_emojis, chosen.joinToString(" ")), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 EMOJIS.forEach { e ->
                     FilterChip(
@@ -293,8 +301,8 @@ private fun StickerSheet(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onRemove) { Text("Remove sticker", color = MaterialTheme.colorScheme.error) }
-                Button(onClick = { if (chosen != sticker.emojis) onEmojis(chosen); onDismiss() }) { Text("Done") }
+                TextButton(onClick = onRemove) { Text(stringResource(R.string.sticker_sheet_remove), color = MaterialTheme.colorScheme.error) }
+                Button(onClick = { if (chosen != sticker.emojis) onEmojis(chosen); onDismiss() }) { Text(stringResource(R.string.action_done)) }
             }
         }
     }
@@ -322,8 +330,8 @@ fun ClipEditorDialog(uri: Uri, onAdd: (startMs: Long, durMs: Long, framing: Fram
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("New sticker") },
-                    navigationIcon = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+                    title = { Text(stringResource(R.string.clip_editor_title)) },
+                    navigationIcon = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
                 )
             },
         ) { pad ->
@@ -347,12 +355,14 @@ fun ClipEditorDialog(uri: Uri, onAdd: (startMs: Long, durMs: Long, framing: Fram
                         valueRange = 0f..media.durationMs.toFloat(),
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(onClick = { playing = !playing }) { Text(if (playing) "■ Stop" else "▶ Play part") }
+                        OutlinedButton(onClick = { playing = !playing }) {
+                            Text(stringResource(if (playing) R.string.clip_stop else R.string.clip_play_part))
+                        }
                         Spacer(Modifier.width(12.dp))
-                        Text("%.1f s".format((range.endInclusive - range.start) / 1000f), Modifier.weight(1f))
+                        Text(stringResource(R.string.duration_seconds_decimal, (range.endInclusive - range.start) / 1000f), Modifier.weight(1f))
                     }
                     Text(
-                        "WhatsApp allows 500 KB per animated sticker: 2–4 seconds work best.",
+                        stringResource(R.string.clip_editor_hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -362,7 +372,7 @@ fun ClipEditorDialog(uri: Uri, onAdd: (startMs: Long, durMs: Long, framing: Fram
                         onAdd(range.start.toLong(), dur.coerceAtLeast(300), framing)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Add to pack") }
+                ) { Text(stringResource(R.string.clip_editor_add)) }
             }
         }
     }
@@ -373,7 +383,7 @@ fun ClipEditorDialog(uri: Uri, onAdd: (startMs: Long, durMs: Long, framing: Fram
 fun WhatsAppChoiceDialog(apps: List<Pair<String, String>>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add to which app?") },
+        title = { Text(stringResource(R.string.whatsapp_choice_title)) },
         text = {
             Column {
                 apps.forEach { (pkg, name) ->
@@ -382,6 +392,6 @@ fun WhatsAppChoiceDialog(apps: List<Pair<String, String>>, onPick: (String) -> U
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

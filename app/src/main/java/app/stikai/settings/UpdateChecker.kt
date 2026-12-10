@@ -1,6 +1,8 @@
 package app.stikai.settings
 
+import android.content.Context
 import app.stikai.BuildConfig
+import app.stikai.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -13,7 +15,7 @@ data class AppUpdate(val version: String, val pageUrl: String, val downloadUrl: 
 /** Checks GitHub Releases (repo in BuildConfig.GITHUB_REPO) for a version newer than this app. */
 object UpdateChecker {
     /** Returns the newer release, or null when this app is up to date. Throws on network errors. */
-    suspend fun check(): AppUpdate? = withContext(Dispatchers.IO) {
+    suspend fun check(ctx: Context): AppUpdate? = withContext(Dispatchers.IO) {
         if (BuildConfig.GITHUB_REPO.isEmpty()) return@withContext null // not published yet
         val c = URL("https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest").openConnection() as HttpURLConnection
         c.setRequestProperty("Accept", "application/vnd.github+json")
@@ -23,7 +25,7 @@ object UpdateChecker {
             when (c.responseCode) {
                 200 -> Unit
                 404 -> return@withContext null // no release yet
-                else -> error("GitHub answered ${c.responseCode}")
+                else -> error(ctx.getString(R.string.err_github_status, c.responseCode))
             }
             val o = JSONObject(c.inputStream.bufferedReader().readText())
             val tag = o.optString("tag_name").removePrefix("v")

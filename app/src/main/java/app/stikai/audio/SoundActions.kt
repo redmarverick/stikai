@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.stikai.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -34,9 +35,10 @@ class SoundActions(
             message = try {
                 engine.send(chat, item)
                 library.markSent(item.id)
-                "Sent to ${chat.title} ✓"
+                val target = if (chat.id == SelfChat.id) context.getString(R.string.chat_me) else chat.title
+                context.getString(R.string.msg_sent_to, target)
             } catch (e: Exception) {
-                "Not sent: ${e.message ?: e}"
+                context.getString(R.string.msg_not_sent, e.message ?: e.toString())
             } finally {
                 sendingId = null
             }
@@ -46,11 +48,14 @@ class SoundActions(
     fun export(item: SavedSound) = scope.launch {
         val a = saveToDownloads(context, item.webp, "sticker_${item.id}.webp", "image/webp")
         saveToDownloads(context, item.ogg, "sticker_${item.id}.ogg", "audio/ogg")
-        message = if (a.startsWith("Save failed")) a else "Exported to ${a.substringBeforeLast('/')}/"
+        message = a.fold(
+            onSuccess = { context.getString(R.string.msg_exported_to, it.substringBeforeLast('/')) },
+            onFailure = { context.getString(R.string.msg_save_failed, it.message ?: it.javaClass.simpleName) },
+        )
     }
 
     fun delete(item: SavedSound) = scope.launch {
         library.delete(item.id)
-        message = "Deleted"
+        message = context.getString(R.string.msg_deleted)
     }
 }

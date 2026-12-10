@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.util.Base64
+import app.stikai.R
 import app.stikai.sticker.AnimatedWebp
 import app.stikai.sticker.Framing
 import org.json.JSONArray
@@ -39,39 +40,39 @@ object SoundStickerMaker {
 
     /** Writes sticker.webp and sound.ogg into [outDir] and returns the sound length in seconds. */
     fun make(ctx: Context, spec: SoundStickerSpec, outDir: File, progress: (String) -> Unit): Int {
-        if (Build.VERSION.SDK_INT < 29) error("Sound stickers need Android 10 or newer (Opus encoder).")
+        if (Build.VERSION.SDK_INT < 29) error(ctx.getString(R.string.err_android_10_required))
         // 1. Sound
-        progress("Reading the sound…")
+        progress(ctx.getString(R.string.progress_reading_sound))
         val soundSrc = spec.audio?.uri ?: spec.visual.uri
         val pcm = try {
             AudioPipeline.decodePcm(ctx, soundSrc, spec.startMs, spec.durMs)
         } catch (e: Exception) {
             val type = app.stikai.sticker.MimeSniffer.mime(ctx, soundSrc)
-            throw IllegalStateException("Cannot read the sound ($type): ${e.message ?: e.javaClass.simpleName}")
+            throw IllegalStateException(ctx.getString(R.string.err_cannot_read_sound, type, e.message ?: e.javaClass.simpleName))
         }
-        if (pcm.size < AudioPipeline.RATE / 4) error("The sound part is too short.")
-        progress("Encoding the sound…")
+        if (pcm.size < AudioPipeline.RATE / 4) error(ctx.getString(R.string.err_sound_too_short))
+        progress(ctx.getString(R.string.progress_encoding_sound))
         val seconds = pcm.size.toDouble() / AudioPipeline.RATE
         val bitrate = (MAX_OGG * 8 * 0.9 / seconds).toInt().coerceIn(12_000, 32_000)
-        val ogg = AudioPipeline.encodeOggOpus(pcm, bitrate)
-        if (ogg.size > MAX_OGG) error("The sound is too long for WhatsApp. Make it shorter.")
+        val ogg = AudioPipeline.encodeOggOpus(ctx, pcm, bitrate)
+        if (ogg.size > MAX_OGG) error(ctx.getString(R.string.err_sound_too_long))
         val soundSha = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(ogg), Base64.NO_WRAP)
 
         // 2. Picture (the WebP loops by itself while the sound plays)
-        progress("Reading the picture…")
+        progress(ctx.getString(R.string.progress_reading_picture))
         val frames = when (spec.kind) {
             VisualKind.Video -> {
                 // Own sound: the trimmed part. Other sound: the video from 0, as long as the sound.
                 val start = if (spec.audio == null) spec.startMs else 0L
                 AnimatedWebp.fromVideo(ctx, spec.visual.uri, start, spec.durMs, spec.framing, MAX_FRAMES) { f ->
-                    progress("Reading the picture… ${(f * 100).toInt()}%")
+                    progress(ctx.getString(R.string.progress_reading_picture_pct, (f * 100).toInt()))
                 }
             }
             VisualKind.Gif -> AnimatedWebp.fromGif(ctx, spec.visual.uri, spec.framing, MAX_FRAMES)
             VisualKind.Image -> stillFrames(ctx, spec.visual.uri, spec.framing)
-        } ?: error("Cannot read the picture (${spec.visual.mime}).")
+        } ?: error(ctx.getString(R.string.err_cannot_read_picture, spec.visual.mime))
 
-        progress("Encoding the sticker…")
+        progress(ctx.getString(R.string.progress_encoding_sticker))
         // A stable id per (pack name, publisher): WhatsApp groups the stickers of one pack.
         val packId = UUID.nameUUIDFromBytes("${spec.packName}|${spec.publisher}".toByteArray()).toString()
         val meta = JSONObject()
@@ -85,7 +86,7 @@ object SoundStickerMaker {
             AnimatedWebp.encodeToFit(frames, MAX_WEBP, AnimatedWebp.whatsAppExif(meta.toString()))
         } finally {
             frames.recycle()
-        } ?: error("The sticker is too big. Make the part shorter.")
+        } ?: error(ctx.getString(R.string.err_sticker_too_big))
 
         File(outDir, SoundLibrary.WEBP).writeBytes(webp)
         File(outDir, SoundLibrary.OGG).writeBytes(ogg)

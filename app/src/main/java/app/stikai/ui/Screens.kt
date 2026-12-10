@@ -44,7 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.stikai.R
 import app.stikai.sticker.StickerPack
 import app.stikai.audio.SavedSound
 import app.stikai.settings.AppUpdate
@@ -90,14 +93,15 @@ fun HomeContent(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Stikaí", style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        if (linkedPhone != null) "WhatsApp linked (+$linkedPhone) ✓" else "WhatsApp not linked yet. You link it when you send the first audio sticker.",
+                        if (linkedPhone != null) stringResource(R.string.home_whatsapp_linked, linkedPhone)
+                        else stringResource(R.string.home_whatsapp_unlinked),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (linkedPhone != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, "Settings") }
+                IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.settings_title)) }
                 }
             }
             if (update != null) {
@@ -108,10 +112,10 @@ fun HomeContent(
                     ) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Update available: ${update.version}", style = MaterialTheme.typography.titleSmall)
-                                Text("Tap to download the new APK, then open it to install.", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.home_update_available, update.version), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.home_update_subtitle), style = MaterialTheme.typography.bodySmall)
                             }
-                            Text("Download", color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.action_download), color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -122,19 +126,19 @@ fun HomeContent(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("🔊  Audio sticker", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.home_audio_card_title), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "A video, GIF or image with any sound. It plays the sound in WhatsApp when someone taps it.",
+                            stringResource(R.string.home_audio_card_body),
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Button(onClick = onNewAudioSticker) { Text("Make an audio sticker") }
+                        Button(onClick = onNewAudioSticker) { Text(stringResource(R.string.home_audio_card_button)) }
                     }
                 }
             }
 
-            item { SectionHeader("My audio stickers", if (sounds.isEmpty()) null else "${sounds.size}") }
+            item { SectionHeader(stringResource(R.string.home_section_my_audio_stickers), if (sounds.isEmpty()) null else "${sounds.size}") }
             if (sounds.isEmpty()) {
-                item { EmptyNote("Audio stickers that you make show here. Tap one to hear it and send it again.") }
+                item { EmptyNote(stringResource(R.string.home_audio_empty)) }
             } else {
                 items(sounds.chunked(3), key = { row -> row.first().id }) { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,16 +152,13 @@ fun HomeContent(
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { SectionHeader("Sticker packs", if (packs.isEmpty()) null else "${packs.size}") }
-                    OutlinedButton(onClick = { showCreate = true }) { Text("New pack") }
+                    Box(Modifier.weight(1f)) { SectionHeader(stringResource(R.string.home_section_sticker_packs), if (packs.isEmpty()) null else "${packs.size}") }
+                    OutlinedButton(onClick = { showCreate = true }) { Text(stringResource(R.string.home_new_pack)) }
                 }
             }
             if (packs.isEmpty()) {
                 item {
-                    EmptyNote(
-                        "A pack is a set of 3 to 30 stickers (no sound) that you add to the WhatsApp sticker tray. " +
-                            "Make one from images, or from videos and GIFs (animated).",
-                    )
+                    EmptyNote(stringResource(R.string.home_packs_empty))
                 }
             }
             items(packs, key = { it.id }) { p ->
@@ -197,16 +198,22 @@ private fun PackRow(pack: StickerPack, isAdded: Boolean, fileOf: (String) -> Fil
                 Column(Modifier.weight(1f)) {
                     Text(pack.name, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${pack.publisher} · ${pack.stickers.size} stickers" + if (pack.animated) " · animated" else "",
+                        pluralStringResource(
+                            if (pack.animated) R.plurals.pack_row_subtitle_animated else R.plurals.pack_row_subtitle_still,
+                            pack.stickers.size,
+                            pack.publisher,
+                            pack.stickers.size,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+                val need = StickerPack.MIN_STICKERS - pack.stickers.size
                 Text(
                     when (pack.status(isAdded)) {
-                        PackStatus.InWhatsApp -> "✓ In WhatsApp"
-                        PackStatus.HasChanges -> "Changes to add"
-                        PackStatus.NotAdded -> "Not added"
-                        PackStatus.NeedsMore -> "Needs ${StickerPack.MIN_STICKERS - pack.stickers.size} more"
+                        PackStatus.InWhatsApp -> stringResource(R.string.pack_status_in_whatsapp)
+                        PackStatus.HasChanges -> stringResource(R.string.pack_status_has_changes)
+                        PackStatus.NotAdded -> stringResource(R.string.pack_status_not_added)
+                        PackStatus.NeedsMore -> pluralStringResource(R.plurals.pack_status_needs_more, need, need)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (pack.status(isAdded) == PackStatus.InWhatsApp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -233,16 +240,16 @@ fun CreatePackDialog(
     var publisher by rememberSaveable { mutableStateOf(defaultPublisher) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New sticker pack") },
+        title = { Text(stringResource(R.string.create_pack_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it.take(128) }, label = { Text("Pack name") }, singleLine = true)
-                OutlinedTextField(publisher, { publisher = it.take(128) }, label = { Text("Publisher") }, singleLine = true)
+                OutlinedTextField(name, { name = it.take(128) }, label = { Text(stringResource(R.string.field_pack_name)) }, singleLine = true)
+                OutlinedTextField(publisher, { publisher = it.take(128) }, label = { Text(stringResource(R.string.field_publisher)) }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Animated pack")
+                        Text(stringResource(R.string.create_pack_animated))
                         Text(
-                            if (animated) "Video and GIF become moving stickers." else "Still images only.",
+                            stringResource(if (animated) R.string.create_pack_animated_desc else R.string.create_pack_still_desc),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -250,8 +257,8 @@ fun CreatePackDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onCreate(name.trim(), publisher.trim(), animated) }) { Text("Create") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onCreate(name.trim(), publisher.trim(), animated) }) { Text(stringResource(R.string.action_create)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

@@ -49,8 +49,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.stikai.R
 import kotlinx.coroutines.launch
 
 /** Wiring: engine, maker state, shared sticker actions and system pickers -> [AudioMakerContent]. */
@@ -171,8 +173,8 @@ fun AudioMakerContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("New audio sticker") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                title = { Text(stringResource(R.string.audio_maker_title)) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -195,21 +197,21 @@ fun AudioMakerContent(
                     SegmentedButton(
                         selected = ui.tab == k, onClick = { onTab(k) },
                         shape = SegmentedButtonDefaults.itemShape(i, VisualKind.entries.size),
-                    ) { Text(k.label) }
+                    ) { Text(stringResource(k.labelRes)) }
                 }
             }
 
-            Step(1, "Choose ${ui.tab.article} ${ui.tab.label.lowercase()}")
+            Step(1, stringResource(ui.tab.chooseStepRes))
             FileCard(
                 title = ui.visual?.name,
                 subtitle = ui.visual?.let {
                     when {
                         it.durationMs > 0 -> fmt(it.durationMs.toFloat())
-                        ui.tab == VisualKind.Video -> "Cannot read this video. Try another file."
-                        else -> "Picture"
+                        ui.tab == VisualKind.Video -> stringResource(R.string.audio_maker_video_unreadable)
+                        else -> stringResource(R.string.audio_maker_picture)
                     }
                 },
-                emptyText = "Select ${ui.tab.article} ${ui.tab.label.lowercase()}",
+                emptyText = stringResource(ui.tab.selectPromptRes),
                 onClick = onPickVisual,
             )
 
@@ -217,18 +219,19 @@ fun AudioMakerContent(
                 if (ui.tab == VisualKind.Video) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (ui.audio == null) "Sound: the video's own sound" else "Sound: ${ui.audio.name}",
+                            if (ui.audio == null) stringResource(R.string.audio_maker_sound_video_own)
+                            else stringResource(R.string.audio_maker_sound_custom, ui.audio.name),
                             Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                         )
-                        if (ui.audio == null) TextButton(onClick = onPickAudio) { Text("Use other sound") }
-                        else TextButton(onClick = onRemoveAudio) { Text("Use video sound") }
+                        if (ui.audio == null) TextButton(onClick = onPickAudio) { Text(stringResource(R.string.audio_maker_use_other_sound)) }
+                        else TextButton(onClick = onRemoveAudio) { Text(stringResource(R.string.audio_maker_use_video_sound)) }
                     }
                 } else {
-                    Step(2, "Choose a sound")
+                    Step(2, stringResource(R.string.audio_maker_step_sound))
                     FileCard(
                         title = ui.audio?.name,
                         subtitle = ui.audio?.let { fmt(it.durationMs.toFloat()) },
-                        emptyText = "Select an audio file (MP3, M4A, WAV, OGG…)",
+                        emptyText = stringResource(R.string.audio_maker_select_audio),
                         onClick = onPickAudio,
                     )
                 }
@@ -252,14 +255,18 @@ fun AudioMakerContent(
                 )
                 val len = ui.range.endInclusive - ui.range.start
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { playing = !playing }) { Text(if (playing) "■ Stop" else "▶ Play part") }
+                    OutlinedButton(onClick = { playing = !playing }) {
+                        Text(stringResource(if (playing) R.string.clip_stop else R.string.clip_play_part))
+                    }
                     Spacer(Modifier.width(12.dp))
                     Text("${fmt(ui.range.start)} → ${fmt(ui.range.endInclusive)}", Modifier.weight(1f))
                     AssistChip(onClick = {}, label = { Text(fmt(len)) })
                 }
                 Text(
-                    "Drag the two ends to choose the part. " +
-                        if (len > AudioMakerState.GOOD_LEN_MS) "Shorter than 10 s looks better." else "10 seconds or less works best.",
+                    stringResource(
+                        if (len > AudioMakerState.GOOD_LEN_MS) R.string.audio_maker_trim_hint_long
+                        else R.string.audio_maker_trim_hint_short,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -267,24 +274,27 @@ fun AudioMakerContent(
             HorizontalDivider()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Sticker info: ${names.packName}" + if (names.publisher.isNotBlank()) " · ${names.publisher}" else " · (no publisher)",
+                    if (names.publisher.isNotBlank()) stringResource(R.string.audio_maker_sticker_info_with_publisher, names.packName, names.publisher)
+                    else stringResource(R.string.audio_maker_sticker_info_no_publisher, names.packName),
                     Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                 )
-                TextButton(onClick = onEditNames) { Text("Edit") }
+                TextButton(onClick = onEditNames) { Text(stringResource(R.string.action_edit)) }
             }
             Button(onClick = onCreate, enabled = ui.canCreate, modifier = Modifier.fillMaxWidth()) {
-                Text(if (ui.busy) "Creating…" else "Create sticker")
+                Text(stringResource(if (ui.busy) R.string.audio_maker_creating else R.string.audio_maker_create))
             }
             if (ui.busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(progress ?: "Working…", style = MaterialTheme.typography.bodySmall)
+                Text(progress ?: stringResource(R.string.status_working), style = MaterialTheme.typography.bodySmall)
             }
             ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-            TextButton(onClick = { moreOptions = !moreOptions }) { Text(if (moreOptions) "▾ More options" else "▸ More options") }
+            TextButton(onClick = { moreOptions = !moreOptions }) {
+                Text(stringResource(if (moreOptions) R.string.audio_maker_more_options_open else R.string.audio_maker_more_options_closed))
+            }
             if (moreOptions && engineState is EngineState.Linked) {
-                Text("Linked to +${engineState.phone}", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = onLogout) { Text("Unlink this app from WhatsApp") }
+                Text(stringResource(R.string.audio_maker_linked_to, engineState.phone), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onLogout) { Text(stringResource(R.string.audio_maker_unlink)) }
             }
             Spacer(Modifier.size(24.dp))
         }
@@ -305,25 +315,25 @@ private fun ResultCard(
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("✓ Sticker created", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.result_created), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             SoundStickerTile(r, Modifier.size(200.dp))
             Text(
-                "Tap it to hear it. ${r.seconds} s · ${(r.webpBytes + r.oggBytes) / 1024} KB. Saved in My audio stickers.",
+                stringResource(R.string.result_summary, r.seconds, (r.webpBytes + r.oggBytes) / 1024),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (sending) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Send to", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.send_to), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 quickChats.forEach { c ->
                     FilledTonalButton(onClick = { onQuickSend(c) }, enabled = linked && !sending) {
-                        Text(if (c.id == "self") "Me" else c.title, maxLines = 1)
+                        Text(if (c.id == "self") stringResource(R.string.chat_me) else c.title, maxLines = 1)
                     }
                 }
-                OutlinedButton(onClick = onMoreChats, enabled = linked && !sending) { Text("Other chat…") }
+                OutlinedButton(onClick = onMoreChats, enabled = linked && !sending) { Text(stringResource(R.string.result_other_chat)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onExport) { Text("Export") }
-                Button(onClick = onMakeAnother) { Text("Make another") }
+                TextButton(onClick = onExport) { Text(stringResource(R.string.action_export)) }
+                Button(onClick = onMakeAnother) { Text(stringResource(R.string.result_make_another)) }
             }
         }
     }
@@ -335,16 +345,29 @@ private fun ResultCard(
 fun FramingToggle(crop: Boolean, onCropChange: (Boolean) -> Unit) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         SegmentedButton(selected = !crop, onClick = { onCropChange(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-            Text("Fit (whole)")
+            Text(stringResource(R.string.framing_fit))
         }
         SegmentedButton(selected = crop, onClick = { onCropChange(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-            Text("Fill (drag to move)")
+            Text(stringResource(R.string.framing_fill))
         }
     }
 }
 
-private val VisualKind.label get() = when (this) { VisualKind.Video -> "Video"; VisualKind.Image -> "Image"; VisualKind.Gif -> "GIF" }
-private val VisualKind.article get() = if (this == VisualKind.Image) "an" else "a"
+private val VisualKind.labelRes get() = when (this) {
+    VisualKind.Video -> R.string.visual_kind_video
+    VisualKind.Gif -> R.string.visual_kind_gif
+    VisualKind.Image -> R.string.visual_kind_image
+}
+private val VisualKind.chooseStepRes get() = when (this) {
+    VisualKind.Video -> R.string.audio_maker_step_video
+    VisualKind.Gif -> R.string.audio_maker_step_gif
+    VisualKind.Image -> R.string.audio_maker_step_image
+}
+private val VisualKind.selectPromptRes get() = when (this) {
+    VisualKind.Video -> R.string.audio_maker_select_video
+    VisualKind.Gif -> R.string.audio_maker_select_gif
+    VisualKind.Image -> R.string.audio_maker_select_image
+}
 
 @Composable
 private fun Step(n: Int, title: String) {
@@ -366,9 +389,10 @@ private fun FileCard(title: String?, subtitle: String?, emptyText: String, onCli
                 Text(title ?: emptyText, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
                 subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
-            Text(if (title == null) "Select" else "Change", color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(if (title == null) R.string.action_select else R.string.action_change), color = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
-private fun fmt(ms: Float): String = "%.1f s".format(ms / 1000f)
+@Composable
+private fun fmt(ms: Float): String = stringResource(R.string.duration_seconds_decimal, ms / 1000f)

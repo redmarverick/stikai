@@ -21,10 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.stikai.R
 
 /** Local state of the link card. */
 data class LinkUi(val busy: Boolean = false, val error: String? = null)
@@ -38,39 +40,35 @@ fun LinkCard(state: EngineState, link: LinkUi, onPair: (String) -> Unit, onCance
         Column(Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (state) {
                 EngineState.Starting, EngineState.Connecting -> {
-                    Text("Connecting to WhatsApp…", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.link_connecting), style = MaterialTheme.typography.titleSmall)
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 is EngineState.Pairing -> {
-                    Text("Type this code in WhatsApp", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.link_type_code_title), style = MaterialTheme.typography.titleSmall)
                     Text(state.code, style = MaterialTheme.typography.displaySmall, fontFamily = FontFamily.Monospace)
                     Text(
-                        "1. Copy the code.  2. Open WhatsApp → Settings → Linked devices → Link a device → " +
-                            "Link with phone number instead.  3. Type the code.  4. Come back here: this card " +
-                            "changes to \"Linked\". The code expires after about 2 minutes.",
+                        stringResource(R.string.link_instructions),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { clipboard.setText(AnnotatedString(state.code.replace("-", ""))) }) { Text("Copy code") }
-                        OutlinedButton(onClick = onCancel) { Text("New code") }
+                        Button(onClick = { clipboard.setText(AnnotatedString(state.code.replace("-", ""))) }) { Text(stringResource(R.string.link_copy_code)) }
+                        OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.link_new_code)) }
                     }
                 }
                 else -> {
-                    Text("Link WhatsApp (one time)", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.link_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "To send audio stickers, this app becomes a linked device of your WhatsApp, like WhatsApp Web. " +
-                            "This is not an official WhatsApp API: WhatsApp can limit or ban your account. Never use it for bulk messages. " +
-                            "Test with a second number first if you can.",
+                        stringResource(R.string.link_warning),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     OutlinedTextField(
                         phone, { phone = it.filter { c -> c.isDigit() || c == '+' } },
-                        label = { Text("Your number with country code, e.g. +55 11 91234 5678") },
+                        label = { Text(stringResource(R.string.link_phone_label)) },
                         singleLine = true, modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     )
                     Button(onClick = { onPair(phone) }, enabled = !link.busy && phone.count { it.isDigit() } >= 8) {
-                        Text(if (link.busy) "Getting code…" else "Get link code")
+                        Text(stringResource(if (link.busy) R.string.link_getting_code else R.string.link_get_code))
                     }
                     if (state is EngineState.Failed) Text(state.reason, color = MaterialTheme.colorScheme.error)
                 }

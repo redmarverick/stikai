@@ -31,8 +31,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.stikai.BuildConfig
+import app.stikai.R
 
 /** Update check state for the settings screen and the home banner. */
 sealed interface UpdateState {
@@ -67,9 +69,9 @@ fun SettingsScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { save(); onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                    IconButton(onClick = { save(); onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
                 },
             )
         },
@@ -78,50 +80,49 @@ fun SettingsScreen(
             Modifier.padding(pad).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Section("Sticker info") {
+            Section(stringResource(R.string.settings_section_sticker_info)) {
                 Text(
-                    "WhatsApp shows these in the sticker info of your audio stickers. New sticker packs use the publisher too.",
+                    stringResource(R.string.settings_sticker_info_desc),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                OutlinedTextField(pack, { pack = it.take(128) }, label = { Text("Pack name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(publisher, { publisher = it.take(128) }, label = { Text("Publisher (your name)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Button(onClick = save, enabled = changed) { Text(if (changed) "Save" else "Saved ✓") }
+                OutlinedTextField(pack, { pack = it.take(128) }, label = { Text(stringResource(R.string.field_pack_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(publisher, { publisher = it.take(128) }, label = { Text(stringResource(R.string.settings_publisher_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Button(onClick = save, enabled = changed) { Text(stringResource(if (changed) R.string.action_save else R.string.status_saved)) }
             }
 
-            Section("WhatsApp") {
+            Section(stringResource(R.string.brand_whatsapp)) {
                 if (linkedPhone != null) {
-                    Text("Linked to +$linkedPhone. Used only to send audio stickers.", style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(onClick = onUnlink) { Text("Unlink this app", color = MaterialTheme.colorScheme.error) }
+                    Text(stringResource(R.string.settings_whatsapp_linked, linkedPhone), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(onClick = onUnlink) { Text(stringResource(R.string.settings_unlink), color = MaterialTheme.colorScheme.error) }
                 } else {
                     Text(
-                        "Not linked. You link it when you send the first audio sticker. Sticker packs do not need a link.",
+                        stringResource(R.string.settings_whatsapp_unlinked),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }
 
-            if (BuildConfig.GITHUB_REPO.isNotEmpty()) Section("Updates") {
-                Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+            if (BuildConfig.GITHUB_REPO.isNotEmpty()) Section(stringResource(R.string.settings_section_updates)) {
+                Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
                 when (update) {
-                    UpdateState.Checking -> Text("Checking…", style = MaterialTheme.typography.bodySmall)
-                    UpdateState.UpToDate -> Text("You have the latest version ✓", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    is UpdateState.Failed -> Text("Cannot check: ${update.reason}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    UpdateState.Checking -> Text(stringResource(R.string.settings_update_checking), style = MaterialTheme.typography.bodySmall)
+                    UpdateState.UpToDate -> Text(stringResource(R.string.settings_update_up_to_date), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    is UpdateState.Failed -> Text(stringResource(R.string.settings_update_failed, update.reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     is UpdateState.Available -> {
-                        Text("Version ${update.update.version} is available.", style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { onOpenUrl(update.update.downloadUrl) }) { Text("Download ${update.update.version}") }
+                        Text(stringResource(R.string.settings_update_available, update.update.version), style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = { onOpenUrl(update.update.downloadUrl) }) { Text(stringResource(R.string.settings_update_download, update.update.version)) }
                     }
                     UpdateState.Idle -> Unit
                 }
-                OutlinedButton(onClick = onCheckUpdate, enabled = update != UpdateState.Checking) { Text("Check for updates") }
+                OutlinedButton(onClick = onCheckUpdate, enabled = update != UpdateState.Checking) { Text(stringResource(R.string.settings_update_check)) }
             }
 
-            Section("About") {
-                Text("Stikaí", style = MaterialTheme.typography.titleMedium)
-                Text("Based on Sticker Studio by kishore280 (MIT)", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { onOpenUrl("https://github.com/kishore280/audiosticker-wa") }) { Text("Original project") }
+            Section(stringResource(R.string.settings_section_about)) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_about_based_on), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { onOpenUrl("https://github.com/kishore280/audiosticker-wa") }) { Text(stringResource(R.string.settings_about_original_project)) }
                 Text(
-                    "Free and open source (MIT). Not affiliated with WhatsApp or Meta. Audio stickers use a linked-device " +
-                        "connection (whatsmeow), which is not an official API: send by hand only, never in bulk.",
+                    stringResource(R.string.settings_about_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import app.stikai.R
 
 /**
  * Keeps the app process running (not frozen by Android) while the engine links or sends.
@@ -26,7 +27,7 @@ class EngineService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val text = intent?.getStringExtra(EXTRA_TEXT) ?: "Working…"
+        val text = intent?.getStringExtra(EXTRA_TEXT) ?: getString(R.string.status_working)
         val timeoutMs = intent?.getLongExtra(EXTRA_TIMEOUT, 180_000L) ?: 180_000L
         val n = notification(this, text)
         if (Build.VERSION.SDK_INT >= 29) {
@@ -63,14 +64,14 @@ class EngineService : Service() {
             if (Build.VERSION.SDK_INT >= 26) {
                 val nm = ctx.getSystemService(NotificationManager::class.java)
                 if (nm.getNotificationChannel(CHANNEL) == null) {
-                    nm.createNotificationChannel(NotificationChannel(CHANNEL, "WhatsApp connection", NotificationManager.IMPORTANCE_LOW))
+                    nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.notif_channel_whatsapp), NotificationManager.IMPORTANCE_LOW))
                 }
             }
             val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
             val pi = android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE)
             return NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
-                .setContentTitle("Stikaí")
+                .setContentTitle(ctx.getString(R.string.app_name))
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setOngoing(true)

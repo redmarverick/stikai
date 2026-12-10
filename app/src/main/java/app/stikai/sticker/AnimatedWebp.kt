@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import app.stikai.R
 import java.io.ByteArrayOutputStream
 
 /**
@@ -55,10 +56,12 @@ object AnimatedWebp {
             try {
                 r.setDataSource(ctx, uri)
             } catch (e: Exception) {
-                throw IllegalStateException("Cannot open this video (${describe(ctx, uri)}): ${e.message ?: e.javaClass.simpleName}")
+                throw IllegalStateException(
+                    ctx.getString(R.string.err_cannot_open_video, describe(ctx, uri), e.message ?: e.javaClass.simpleName),
+                )
             }
             val durMs = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-                ?: throw IllegalStateException("This video has no length information (${describe(ctx, uri)}).")
+                ?: throw IllegalStateException(ctx.getString(R.string.err_video_no_duration, describe(ctx, uri)))
             val useMs = (durMs - startMs).coerceIn(1, maxMs)
             val count = ((useMs * MAX_FPS) / 1000).toInt().coerceIn(1, maxFrames)
             val step = useMs / count
@@ -87,11 +90,9 @@ object AnimatedWebp {
                 onProgress((i + 1f) / count)
             }
             if (out.isEmpty()) {
-                throw IllegalStateException(
-                    "Cannot read frames from this video (${describe(ctx, uri)})" +
-                        (lastError?.let { ": ${it.message ?: it.javaClass.simpleName}" } ?: ": the phone's decoder gave no frames") +
-                        ". Try another video, or convert it to H.264 MP4.",
-                )
+                val detail = lastError?.let { it.message ?: it.javaClass.simpleName }
+                    ?: ctx.getString(R.string.err_decoder_no_frames)
+                throw IllegalStateException(ctx.getString(R.string.err_cannot_read_video_frames, describe(ctx, uri), detail))
             }
             return Frames(out, maxOf(8, (useMs / out.size).toInt()))
         } finally {
@@ -114,10 +115,10 @@ object AnimatedWebp {
                     val w = if (f.containsKey(android.media.MediaFormat.KEY_WIDTH)) f.getInteger(android.media.MediaFormat.KEY_WIDTH) else 0
                     val h = if (f.containsKey(android.media.MediaFormat.KEY_HEIGHT)) f.getInteger(android.media.MediaFormat.KEY_HEIGHT) else 0
                     "${f.getString(android.media.MediaFormat.KEY_MIME)}, ${w}×$h"
-                } ?: "no video track"
+                } ?: ctx.getString(R.string.err_no_video_track)
         } finally { ex.release() }
     } catch (e: Exception) {
-        ctx.contentResolver.getType(uri) ?: "unknown format"
+        ctx.contentResolver.getType(uri) ?: ctx.getString(R.string.err_unknown_format)
     }
 
     @Suppress("DEPRECATION")

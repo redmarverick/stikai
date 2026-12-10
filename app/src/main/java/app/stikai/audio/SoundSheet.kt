@@ -30,7 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.stikai.R
 import app.stikai.ui.AnimatedStickerImage
 import java.text.DateFormat
 import java.util.Date
@@ -51,7 +53,7 @@ fun rememberSoundPlayer(key: Any?): (java.io.File) -> Unit {
 fun SoundStickerTile(item: SavedSound, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val play = rememberSoundPlayer(item.id)
     AnimatedStickerImage(
-        item.webp, "audio sticker",
+        item.webp, stringResource(R.string.cd_audio_sticker),
         modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x22888888))
             .clickable { if (onClick != null) onClick() else play(item.ogg) },
     )
@@ -78,22 +80,31 @@ fun SoundSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AnimatedStickerImage(
-                item.webp, "audio sticker",
+                item.webp, stringResource(R.string.cd_audio_sticker),
                 Modifier.size(220.dp).clip(RoundedCornerShape(20.dp)).background(Color(0x22888888)).clickable { play(item.ogg) },
             )
-            Text("Tap the sticker to hear it", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.sound_sheet_tap_to_hear), style = MaterialTheme.typography.bodySmall)
+            val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.createdAt))
+            val kb = (item.webpBytes + item.oggBytes) / 1024
             Text(
-                "${item.seconds} s · ${(item.webpBytes + item.oggBytes) / 1024} KB · " +
-                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.createdAt)) +
-                    if (item.sentCount > 0) " · sent ${item.sentCount}×" else "",
+                if (item.sentCount > 0) stringResource(R.string.sound_sheet_meta_sent, item.seconds, kb, date, item.sentCount)
+                else stringResource(R.string.sound_sheet_meta, item.seconds, kb, date),
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(onClick = onSend, enabled = linked && !sending, modifier = Modifier.fillMaxWidth()) {
-                Text(if (sending) "Sending…" else if (linked) "Send" else "Link WhatsApp to send")
+                Text(
+                    stringResource(
+                        when {
+                            sending -> R.string.sound_sheet_sending
+                            linked -> R.string.action_send
+                            else -> R.string.sound_sheet_link_to_send
+                        },
+                    ),
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onExport) { Text("Export to Downloads") }
-                TextButton(onClick = { confirmDelete = true }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                OutlinedButton(onClick = onExport) { Text(stringResource(R.string.sound_sheet_export)) }
+                TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -101,10 +112,10 @@ fun SoundSheet(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this audio sticker?") },
-            text = { Text("It is removed from this app. Messages that you already sent stay in WhatsApp.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.sound_sheet_delete_title)) },
+            text = { Text(stringResource(R.string.sound_sheet_delete_body)) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

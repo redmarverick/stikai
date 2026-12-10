@@ -1,6 +1,7 @@
 package app.stikai.audio
 
 import android.content.Context
+import app.stikai.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ data class SavedSound(
  * Suspend functions run on IO; [items] is the current list, newest first.
  */
 class SoundLibrary(context: Context) {
+    private val appContext = context.applicationContext
     private val root = File(context.filesDir, "sounds").apply { mkdirs() }
     private val _items = MutableStateFlow<List<SavedSound>>(emptyList())
     val items: StateFlow<List<SavedSound>> = _items.asStateFlow()
@@ -48,7 +50,7 @@ class SoundLibrary(context: Context) {
         JSONObject().put("seconds", seconds).put("createdAt", System.currentTimeMillis()).put("sentCount", 0)
             .let { File(dir, META).writeText(it.toString()) }
         refresh()
-        read(dir) ?: error("Cannot save the sticker.")
+        read(dir) ?: error(appContext.getString(R.string.err_cannot_save_sticker))
     }
 
     suspend fun markSent(id: String) = withContext(Dispatchers.IO) {

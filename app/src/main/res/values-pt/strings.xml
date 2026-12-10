@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brands -->
+    <string name="brand_whatsapp">WhatsApp</string>
+    <string name="brand_whatsapp_business">WhatsApp Business</string>
+
+    <!-- Common actions & labels -->
+    <string name="action_back">Voltar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_create">Criar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_done">Concluir</string>
+    <string name="action_download">Baixar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_export">Exportar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_select">Selecionar</string>
+    <string name="action_change">Trocar</string>
+    <string name="action_send">Enviar</string>
+    <string name="status_saved">Salvo ✓</string>
+    <string name="status_working">Processando…</string>
+    <string name="chat_me">Eu</string>
+    <string name="send_to">Enviar para</string>
+    <string name="duration_seconds_decimal">%1$.1f s</string>
+    <string name="default_file_name">arquivo</string>
+    <string name="default_pack_name">Minhas figurinhas</string>
+    <string name="default_audio_pack_name">Minhas figurinhas com som</string>
+    <string name="field_pack_name">Nome do pacote</string>
+    <string name="field_publisher">Autor</string>
+
+    <!-- Manifest share target -->
+    <string name="share_add_to_pack">Adicionar a pacote de figurinhas</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_whatsapp">Conexão do WhatsApp</string>
+    <string name="notif_linking_whatsapp">Conectando ao WhatsApp… digite o código no WhatsApp.</string>
+    <string name="notif_sending_sticker">Enviando figurinha…</string>
+
+    <!-- Home screen -->
+    <string name="home_whatsapp_linked">WhatsApp conectado (+%1$s) ✓</string>
+    <string name="home_whatsapp_unlinked">WhatsApp ainda não conectado. Você conecta ao enviar a primeira figurinha com som.</string>
+    <string name="home_update_available">Atualização disponível: %1$s</string>
+    <string name="home_update_subtitle">Toque para baixar o novo APK e abra o arquivo para instalar.</string>
+    <string name="home_audio_card_title">🔊&#160; Figurinha com som</string>
+    <string name="home_audio_card_body">Um vídeo, GIF ou imagem com qualquer som. O som toca no WhatsApp quando alguém clica nela.</string>
+    <string name="home_audio_card_button">Criar figurinha com som</string>
+    <string name="home_section_my_audio_stickers">Minhas figurinhas com som</string>
+    <string name="home_audio_empty">As figurinhas com som que você criar aparecem aqui. Toque em uma para ouvir e enviar de novo.</string>
+    <string name="home_section_sticker_packs">Pacotes de figurinhas</string>
+    <string name="home_new_pack">Novo pacote</string>
+    <string name="home_packs_empty">Um pacote reúne de 3 a 30 figurinhas (sem som) para adicionar à bandeja do WhatsApp. Crie a partir de imagens, ou de vídeos e GIFs (animado).</string>
+    <plurals name="pack_row_subtitle_still">
+        <item quantity="one">%1$s · %2$d figurinha</item>
+        <item quantity="many">%1$s · %2$d figurinhas</item>
+        <item quantity="other">%1$s · %2$d figurinhas</item>
+    </plurals>
+    <plurals name="pack_row_subtitle_animated">
+        <item quantity="one">%1$s · %2$d figurinha · animado</item>
+        <item quantity="many">%1$s · %2$d figurinhas · animado</item>
+        <item quantity="other">%1$s · %2$d figurinhas · animado</item>
+    </plurals>
+    <string name="pack_status_in_whatsapp">✓ No WhatsApp</string>
+    <string name="pack_status_has_changes">Alterações pendentes</string>
+    <string name="pack_status_not_added">Não adicionado</string>
+    <plurals name="pack_status_needs_more">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="many">Faltam %1$d</item>
+        <item quantity="other">Faltam %1$d</item>
+    </plurals>
+
+    <!-- Create pack dialog -->
+    <string name="create_pack_title">Novo pacote de figurinhas</string>
+    <string name="create_pack_animated">Pacote animado</string>
+    <string name="create_pack_animated_desc">Vídeos e GIFs viram figurinhas animadas.</string>
+    <string name="create_pack_still_desc">Apenas imagens estáticas.</string>
+
+    <!-- Pack screen -->
+    <string name="cd_more">Mais</string>
+    <string name="cd_tray_icon">Ícone do pacote</string>
+    <string name="cd_sticker">Figurinha</string>
+    <string name="cd_sticker_number">Figurinha %1$d</string>
+    <string name="cd_add_sticker">Adicionar figurinha</string>
+    <string name="cd_audio_sticker">Figurinha com som</string>
+    <string name="pack_delete">Excluir pacote</string>
+    <string name="pack_subtitle_animated">Pacote animado · vídeos e GIFs · %1$d/%2$d</string>
+    <string name="pack_subtitle_still">Pacote de figurinhas · imagens · %1$d/%2$d</string>
+    <string name="pack_tray_icon">ícone</string>
+    <string name="pack_tray_placeholder">Gerado da\nfigurinha 1</string>
+    <string name="pack_delete_title">Excluir \"%1$s\"?</string>
+    <string name="pack_delete_body">Isso remove o pacote deste app. O WhatsApp pode manter uma cópia.</string>
+    <plurals name="pack_add_more_to_whatsapp">
+        <item quantity="one">Adicione mais %1$d figurinha para enviar ao WhatsApp</item>
+        <item quantity="many">Adicione mais %1$d figurinhas para enviar ao WhatsApp</item>
+        <item quantity="other">Adicione mais %1$d figurinhas para enviar ao WhatsApp</item>
+    </plurals>
+    <string name="pack_add_changes_to_whatsapp">Enviar alterações ao WhatsApp</string>
+    <string name="pack_add_to_whatsapp">Adicionar ao WhatsApp</string>
+    <string name="sticker_sheet_emojis">Emojis (1 a 3) · %1$s</string>
+    <string name="sticker_sheet_remove">Remover figurinha</string>
+    <string name="clip_editor_title">Nova figurinha</string>
+    <string name="clip_stop">■ Parar</string>
+    <string name="clip_play_part">▶ Reproduzir</string>
+    <string name="clip_drag_to_move">Arraste para mover</string>
+    <string name="clip_editor_hint">O WhatsApp permite até 500 KB por figurinha animada: de 2 a 4 segundos funciona melhor.</string>
+    <string name="clip_editor_add">Adicionar ao pacote</string>
+    <string name="whatsapp_choice_title">Adicionar em qual app?</string>
+
+    <!-- Share target sheet -->
+    <string name="share_use_video">Usar este vídeo para…</string>
+    <string name="share_use_gif">Usar este GIF para…</string>
+    <plurals name="share_use_images">
+        <item quantity="one">Usar esta imagem para…</item>
+        <item quantity="many">Usar estas %1$d imagens para…</item>
+        <item quantity="other">Usar estas %1$d imagens para…</item>
+    </plurals>
+    <string name="share_use_sound">Usar este som para…</string>
+    <string name="share_use_file">Usar este arquivo para…</string>
+    <string name="share_audio_sticker_video_desc">Uma figurinha que toca o som deste vídeo (ou outro som).</string>
+    <string name="share_audio_sticker_other_desc">Adicione um som.</string>
+    <string name="share_section_packs">Pacotes de figurinhas (sem som)</string>
+    <string name="share_no_packs">Você ainda não tem pacotes.</string>
+    <string name="share_no_animated_packs">Você ainda não tem pacotes animados.</string>
+    <string name="share_add_to_pack_named">Adicionar a \"%1$s\"</string>
+    <string name="share_pack_meta">%1$d/%2$d</string>
+    <string name="share_pack_meta_animated">%1$d/%2$d · animado</string>
+    <string name="share_pack_meta_full">%1$d/%2$d · cheio</string>
+    <string name="share_pack_meta_animated_full">%1$d/%2$d · animado · cheio</string>
+    <string name="share_new_pack">＋&#160; Novo pacote</string>
+    <string name="share_new_animated_pack">＋&#160; Novo pacote animado</string>
+    <plurals name="share_new_pack_desc">
+        <item quantity="one">Criar um pacote e adicionar.</item>
+        <item quantity="many">Criar um pacote e adicionar todas.</item>
+        <item quantity="other">Criar um pacote e adicionar todas.</item>
+    </plurals>
+
+    <!-- Audio sticker maker -->
+    <string name="audio_maker_title">Nova figurinha com som</string>
+    <string name="visual_kind_video">Vídeo</string>
+    <string name="visual_kind_gif">GIF</string>
+    <string name="visual_kind_image">Imagem</string>
+    <string name="audio_maker_step_video">Escolha um vídeo</string>
+    <string name="audio_maker_step_gif">Escolha um GIF</string>
+    <string name="audio_maker_step_image">Escolha uma imagem</string>
+    <string name="audio_maker_select_video">Selecionar um vídeo</string>
+    <string name="audio_maker_select_gif">Selecionar um GIF</string>
+    <string name="audio_maker_select_image">Selecionar uma imagem</string>
+    <string name="audio_maker_video_unreadable">Não foi possível ler este vídeo. Tente outro arquivo.</string>
+    <string name="audio_maker_picture">Imagem</string>
+    <string name="audio_maker_sound_video_own">Som: áudio original do vídeo</string>
+    <string name="audio_maker_sound_custom">Som: %1$s</string>
+    <string name="audio_maker_use_other_sound">Usar outro som</string>
+    <string name="audio_maker_use_video_sound">Usar som do vídeo</string>
+    <string name="audio_maker_step_sound">Escolha um som</string>
+    <string name="audio_maker_select_audio">Selecionar um áudio (MP3, M4A, WAV, OGG…)</string>
+    <string name="audio_maker_trim_hint_long">Arraste as duas pontas para cortar a duração. Menos de 10 s fica melhor.</string>
+    <string name="audio_maker_trim_hint_short">Arraste as duas pontas para cortar a duração. Até 10 segundos funciona melhor.</string>
+    <string name="audio_maker_sticker_info_with_publisher">Dados da figurinha: %1$s · %2$s</string>
+    <string name="audio_maker_sticker_info_no_publisher">Dados da figurinha: %1$s · (sem autor)</string>
+    <string name="audio_maker_creating">Criando…</string>
+    <string name="audio_maker_create">Criar figurinha</string>
+    <string name="audio_maker_more_options_open">▾ Mais opções</string>
+    <string name="audio_maker_more_options_closed">▸ Mais opções</string>
+    <string name="audio_maker_linked_to">Conectado a +%1$s</string>
+    <string name="audio_maker_unlink">Desconectar este app do WhatsApp</string>
+    <string name="framing_fit">Inteira</string>
+    <string name="framing_fill">Preencher (arraste)</string>
+    <string name="result_created">✓ Figurinha criada</string>
+    <string name="result_summary">Toque para ouvir. %1$d s · %2$d KB. Salva em Minhas figurinhas com som.</string>
+    <string name="result_other_chat">Outra conversa…</string>
+    <string name="result_make_another">Criar outra</string>
+
+    <!-- Link card -->
+    <string name="link_connecting">Conectando ao WhatsApp…</string>
+    <string name="link_type_code_title">Digite este código no WhatsApp</string>
+    <string name="link_instructions">1. Copie o código. 2. Abra o WhatsApp → Configurações → Dispositivos conectados → Conectar dispositivo → Conectar com número de telefone. 3. Digite o código. 4. Volte aqui: este cartão muda para \"Conectado\". O código expira em cerca de 2 minutos.</string>
+    <string name="link_copy_code">Copiar código</string>
+    <string name="link_new_code">Novo código</string>
+    <string name="link_title">Conectar WhatsApp (uma única vez)</string>
+    <string name="link_warning">Para enviar figurinhas com som, este app se conecta como um dispositivo do seu WhatsApp, como o WhatsApp Web. Esta não é uma API oficial do WhatsApp: o WhatsApp pode limitar ou banir sua conta. Nunca use para envios em massa. Se puder, teste primeiro com um segundo número.</string>
+    <string name="link_phone_label">Seu número com DDI e DDD, ex.: +55 11 91234 5678</string>
+    <string name="link_getting_code">Gerando código…</string>
+    <string name="link_get_code">Gerar código</string>
+
+    <!-- Send sheet & sound sheet -->
+    <string name="send_search_chats">Buscar conversas</string>
+    <string name="send_loading_chats">Carregando conversas…</string>
+    <string name="send_no_chats">Nenhuma conversa encontrada. Os contatos aparecem alguns minutos após conectar.</string>
+    <string name="sound_sheet_tap_to_hear">Toque na figurinha para ouvir</string>
+    <string name="sound_sheet_meta">%1$d s · %2$d KB · %3$s</string>
+    <string name="sound_sheet_meta_sent">%1$d s · %2$d KB · %3$s · enviada %4$d×</string>
+    <string name="sound_sheet_sending">Enviando…</string>
+    <string name="sound_sheet_link_to_send">Conecte o WhatsApp para enviar</string>
+    <string name="sound_sheet_export">Exportar para Downloads</string>
+    <string name="sound_sheet_delete_title">Excluir esta figurinha com som?</string>
+    <string name="sound_sheet_delete_body">Ela será removida deste app. As mensagens já enviadas continuam no WhatsApp.</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_section_sticker_info">Dados das figurinhas</string>
+    <string name="settings_sticker_info_desc">O WhatsApp mostra esses dados nos detalhes das suas figurinhas com som. Novos pacotes de figurinhas também usam o autor.</string>
+    <string name="settings_publisher_label">Autor (seu nome)</string>
+    <string name="settings_whatsapp_linked">Conectado a +%1$s. Usado apenas para enviar figurinhas com som.</string>
+    <string name="settings_unlink">Desconectar este app</string>
+    <string name="settings_whatsapp_unlinked">Não conectado. Você conecta ao enviar a primeira figurinha com som. Pacotes de figurinhas não precisam de conexão.</string>
+    <string name="settings_section_updates">Atualizações</string>
+    <string name="settings_version">Versão %1$s</string>
+    <string name="settings_update_checking">Verificando…</string>
+    <string name="settings_update_up_to_date">Você já está na versão mais recente ✓</string>
+    <string name="settings_update_failed">Não foi possível verificar: %1$s</string>
+    <string name="settings_update_available">A versão %1$s está disponível.</string>
+    <string name="settings_update_download">Baixar %1$s</string>
+    <string name="settings_update_check">Verificar atualizações</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_about_based_on">Baseado no Sticker Studio de kishore280 (MIT)</string>
+    <string name="settings_about_original_project">Projeto original</string>
+    <string name="settings_about_disclaimer">Gratuito e de código aberto (MIT). Sem vínculo com o WhatsApp ou a Meta. Figurinhas com som usam uma conexão de dispositivo conectado (whatsmeow), que não é uma API oficial: envie apenas manualmente, nunca em massa.</string>
+
+    <!-- Snackbars & progress -->
+    <string name="msg_unsupported_file">Este arquivo não é um vídeo, GIF, imagem ou som.</string>
+    <string name="msg_whatsapp_update_needed">Este WhatsApp não suporta pacotes de figurinhas. Atualize o WhatsApp.</string>
+    <string name="msg_whatsapp_not_installed">O WhatsApp não está instalado.</string>
+    <string name="msg_sent_to">Enviada para %1$s ✓</string>
+    <string name="msg_not_sent">Não enviada: %1$s</string>
+    <string name="msg_exported_to">Exportada para %1$s/</string>
+    <string name="msg_save_failed">Falha ao salvar: %1$s</string>
+    <string name="msg_deleted">Excluída</string>
+    <plurals name="msg_converting_files">
+        <item quantity="one">Convertendo %1$d arquivo…</item>
+        <item quantity="many">Convertendo %1$d arquivos…</item>
+        <item quantity="other">Convertendo %1$d arquivos…</item>
+    </plurals>
+    <plurals name="msg_added_stickers">
+        <item quantity="one">%1$d figurinha adicionada</item>
+        <item quantity="many">%1$d figurinhas adicionadas</item>
+        <item quantity="other">%1$d figurinhas adicionadas</item>
+    </plurals>
+    <plurals name="msg_failed_count">
+        <item quantity="one">, %1$d falhou</item>
+        <item quantity="many">, %1$d falharam</item>
+        <item quantity="other">, %1$d falharam</item>
+    </plurals>
+    <plurals name="msg_skipped_full_count">
+        <item quantity="one">, %1$d ignorada (máx. %2$d)</item>
+        <item quantity="many">, %1$d ignoradas (máx. %2$d)</item>
+        <item quantity="other">, %1$d ignoradas (máx. %2$d)</item>
+    </plurals>
+    <string name="msg_converting">Convertendo…</string>
+    <string name="msg_sticker_added">Figurinha adicionada</string>
+    <string name="msg_pack_full">O pacote está cheio (máx. %1$d)</string>
+    <string name="msg_not_added">Não adicionada: %1$s</string>
+    <string name="msg_already_in_whatsapp">Já está no WhatsApp ✓</string>
+    <string name="msg_added_to_whatsapp">Adicionado ao WhatsApp ✓</string>
+    <string name="msg_whatsapp_error">Erro do WhatsApp: %1$s</string>
+    <string name="progress_reading_sound">Lendo o som…</string>
+    <string name="progress_encoding_sound">Codificando o som…</string>
+    <string name="progress_reading_picture">Lendo a imagem…</string>
+    <string name="progress_reading_picture_pct">Lendo a imagem… %1$d%%</string>
+    <string name="progress_encoding_sticker">Criando a figurinha…</string>
+
+    <!-- Pipeline errors -->
+    <string name="err_unknown">erro desconhecido</string>
+    <string name="err_file_no_sound">Este arquivo não tem som.</string>
+    <string name="err_opus_no_audio">O codificador de áudio Opus não gerou som.</string>
+    <string name="err_save_no_uri">Não foi possível criar o arquivo.</string>
+    <string name="err_cannot_save_sticker">Não foi possível salvar a figurinha.</string>
+    <string name="err_android_10_required">Figurinhas com som precisam do Android 10 ou superior (codificador Opus).</string>
+    <string name="err_cannot_read_sound">Não foi possível ler o som (%1$s): %2$s</string>
+    <string name="err_sound_too_short">O trecho de som é curto demais.</string>
+    <string name="err_sound_too_long">O som é longo demais para o WhatsApp. Diminua a duração.</string>
+    <string name="err_cannot_read_picture">Não foi possível ler a imagem (%1$s).</string>
+    <string name="err_sticker_too_big">A figurinha ficou grande demais. Diminua a duração.</string>
+    <string name="err_github_status">O GitHub respondeu com erro %1$d</string>
+    <string name="err_cannot_open_video">Não foi possível abrir este vídeo (%1$s): %2$s</string>
+    <string name="err_video_no_duration">Este vídeo não tem informação de duração (%1$s).</string>
+    <string name="err_decoder_no_frames">o decodificador do celular não retornou quadros</string>
+    <string name="err_cannot_read_video_frames">Não foi possível ler os quadros deste vídeo (%1$s): %2$s. Tente outro vídeo ou converta para MP4 H.264.</string>
+    <string name="err_no_video_track">sem faixa de vídeo</string>
+    <string name="err_unknown_format">formato desconhecido</string>
+    <string name="err_pack_not_found">Pacote não encontrado</string>
+    <string name="err_animated_sticker_too_big">A figurinha passou do limite do WhatsApp (500 KB). Diminua a duração.</string>
+</resources>

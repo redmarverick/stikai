@@ -8,6 +8,7 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
+import app.stikai.R
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.roundToInt
@@ -23,7 +24,7 @@ object AudioPipeline {
         ex.setDataSource(ctx, uri, null)
         val track = (0 until ex.trackCount).firstOrNull {
             ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-        } ?: run { ex.release(); error("This file has no sound.") }
+        } ?: run { ex.release(); error(ctx.getString(R.string.err_file_no_sound)) }
         ex.selectTrack(track)
         val inFmt = ex.getTrackFormat(track)
         val dec = MediaCodec.createDecoderByType(inFmt.getString(MediaFormat.KEY_MIME)!!)
@@ -111,7 +112,7 @@ object AudioPipeline {
 
     /** Encodes mono 48 kHz PCM to an Ogg/Opus file (Android 10+: MediaCodec Opus encoder). */
     @RequiresApi(29)
-    fun encodeOggOpus(pcm: ShortArray, bitrate: Int = 32_000): ByteArray {
+    fun encodeOggOpus(ctx: Context, pcm: ShortArray, bitrate: Int = 32_000): ByteArray {
         val fmt = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_OPUS, RATE, 1).apply {
             setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
         }
@@ -162,7 +163,7 @@ object AudioPipeline {
         } finally {
             enc.stop(); enc.release()
         }
-        if (packets.isEmpty()) error("The Opus encoder gave no audio.")
+        if (packets.isEmpty()) error(ctx.getString(R.string.err_opus_no_audio))
         val h = head?.takeIf { it.size >= 19 && String(it, 0, 8) == "OpusHead" }?.copyOf(19)
             ?: OggOpus.opusHead(channels = 1, preSkip = 312)
         return OggOpus.build(packets, h, pcm.size.toLong())

@@ -20,7 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.stikai.R
 import app.stikai.sticker.StickerPack
 
 /** What was shared to the app. */
@@ -53,38 +56,45 @@ fun ShareTargetSheet(
             Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val what = when (kind) {
-                SharedKind.Video -> "this video"; SharedKind.Gif -> "this GIF"
-                SharedKind.Image -> if (count > 1) "these $count images" else "this image"
-                SharedKind.Audio -> "this sound"
-                SharedKind.Unsupported -> "this file"
+            val header = when (kind) {
+                SharedKind.Video -> stringResource(R.string.share_use_video)
+                SharedKind.Gif -> stringResource(R.string.share_use_gif)
+                SharedKind.Image -> pluralStringResource(R.plurals.share_use_images, count, count)
+                SharedKind.Audio -> stringResource(R.string.share_use_sound)
+                SharedKind.Unsupported -> stringResource(R.string.share_use_file)
             }
-            Text("Use $what for…", style = MaterialTheme.typography.titleLarge)
+            Text(header, style = MaterialTheme.typography.titleLarge)
             if (count == 1) {
                 Option(
-                    "🔊  Audio sticker",
-                    if (kind == SharedKind.Video) "A sticker that plays this video's sound (or another sound)." else "Add a sound to it.",
+                    stringResource(R.string.home_audio_card_title),
+                    stringResource(if (kind == SharedKind.Video) R.string.share_audio_sticker_video_desc else R.string.share_audio_sticker_other_desc),
                     highlight = true,
                 ) { onPick(ShareTarget.AudioSticker) }
             }
-            Text("Sticker packs (no sound)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.share_section_packs), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             if (fits.isEmpty()) {
                 Text(
-                    if (kind == SharedKind.Image) "You have no packs yet." else "You have no animated packs yet.",
+                    stringResource(if (kind == SharedKind.Image) R.string.share_no_packs else R.string.share_no_animated_packs),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             fits.forEach { p ->
                 val full = p.stickers.size >= StickerPack.MAX_STICKERS
+                val metaRes = when {
+                    p.animated && full -> R.string.share_pack_meta_animated_full
+                    p.animated -> R.string.share_pack_meta_animated
+                    full -> R.string.share_pack_meta_full
+                    else -> R.string.share_pack_meta
+                }
                 Option(
-                    "Add to \"${p.name}\"",
-                    "${p.stickers.size}/${StickerPack.MAX_STICKERS}" + (if (p.animated) " · animated" else "") + if (full) " · full" else "",
+                    stringResource(R.string.share_add_to_pack_named, p.name),
+                    stringResource(metaRes, p.stickers.size, StickerPack.MAX_STICKERS),
                     enabled = !full,
                 ) { onPick(ShareTarget.Pack(p.id)) }
             }
             Option(
-                "＋  New ${if (kind == SharedKind.Image) "" else "animated "}pack",
-                "Make a pack and add ${if (count > 1) "them" else "it"}.",
+                stringResource(if (kind == SharedKind.Image) R.string.share_new_pack else R.string.share_new_animated_pack),
+                pluralStringResource(R.plurals.share_new_pack_desc, count),
             ) { onPick(ShareTarget.NewPack) }
             Spacer(Modifier.size(8.dp))
         }

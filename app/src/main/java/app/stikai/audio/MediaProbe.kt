@@ -6,6 +6,7 @@ import android.graphics.Movie
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
+import app.stikai.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,5 +74,5 @@ object MediaProbe {
         ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
-    } catch (e: Exception) { null } ?: (uri.lastPathSegment ?: "file")
+    } catch (e: Exception) { null } ?: (uri.lastPathSegment ?: ctx.getString(R.string.default_file_name))
 }
