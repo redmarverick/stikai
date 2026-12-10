@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -45,3 +45,15 @@ jobs:
         with:
           name: stikai-apk
           path: app/build/outputs/apk/release/app-release.apk
+      # A new appVersion in app/build.gradle.kts publishes a release; other pushes only build.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' app/build.gradle.kts)
+          test -n "$v"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already published"; exit 0; fi
+          cp app/build/outputs/apk/release/app-release.apk "Stikai-$v.apk"
+          sha256sum "Stikai-$v.apk" > "Stikai-$v.apk.sha256"
+          gh release create "v$v" "Stikai-$v.apk" "Stikai-$v.apk.sha256" --title "Stikaí $v" \
+            --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA" --latest

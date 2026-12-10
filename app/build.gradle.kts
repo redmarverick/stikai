@@ -5,7 +5,7 @@ plugins {
 }
 
 // ---- Version: change only appVersion. versionCode is made from it (1.2.3 -> 10203).
-val appVersion = "0.1.1"
+val appVersion = "0.1.2"
 val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
 
 android {
@@ -24,7 +24,7 @@ android {
         manifestPlaceholders["contentProviderAuthority"] = authority
         buildConfigField("String", "CONTENT_PROVIDER_AUTHORITY", "\"$authority\"")
         // GitHub repo for the update check (Releases).
-        buildConfigField("String", "GITHUB_REPO", "\"\"")
+        buildConfigField("String", "GITHUB_REPO", "\"redmarverick/stikai\"")
     }
 
     signingConfigs {
